@@ -1,0 +1,134 @@
+import * as THREE from 'three';
+import GUI from 'lil-gui';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+import { createEnvironment } from './scene/environment.js';
+import { createHolograms } from './scene/holograms.js';
+import { setupModelLoader } from './scene/modelLoader.js';
+import { setupControlsAndXR } from './controls/xrSetup.js';
+
+const params = {
+  neonColor: '#00f0ff',
+  bloomStrength: 0.55,
+  rotationSpeed: 1.0,
+  fogDensity: 0.012,
+};
+
+const container = document.getElementById('canvas-container');
+const dropOverlayEl = document.getElementById('drop-overlay');
+const statusEl = document.getElementById('hud-status');
+
+const width = window.innerWidth;
+const height = window.innerHeight;
+
+// シーン & カメラ
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 400);
+camera.position.set(12.2, 7.6, 14.6);
+
+// レンダラー
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(width, height);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+container.appendChild(renderer.domElement);
+
+// ポストプロセス（白飛びを抑えた Bloom 設定）
+const composer = new EffectComposer(renderer);
+const renderPass = new RenderPass(scene, camera);
+composer.addPass(renderPass);
+
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(width, height),
+  params.bloomStrength,
+  0.45,
+  0.62
+);
+composer.addPass(bloomPass);
+
+const outputPass = new OutputPass();
+composer.addPass(outputPass);
+
+// シーン各要素の構築
+const environment = createEnvironment(scene, {
+  neonColor: params.neonColor,
+  fogDensity: params.fogDensity,
+});
+
+const holograms = createHolograms(scene, {
+  neonColor: params.neonColor,
+});
+
+const { controls } = setupControlsAndXR(camera, renderer);
+
+const modelLoader = setupModelLoader(scene, {
+  deckSurfaceY: holograms.deckSurfaceY,
+  targetSize: 2.8,
+  dropOverlayEl,
+  statusEl,
+});
+
+// lil-gui 操作パネル（画面右上・折りたたみ可能）
+const gui = new GUI({ title: 'CYBER DECK CONTROLS' });
+
+gui.addColor(params, 'neonColor')
+  .name('ネオンカラー')
+  .onChange((value) => {
+    environment.setNeonColor(value);
+    holograms.setNeonColor(value);
+    document.documentElement.style.setProperty('--neon-color', value);
+  });
+
+gui.add(params, 'bloomStrength', 0, 1.8, 0.01)
+  .name('Bloom 強度')
+  .onChange((value) => {
+    bloomPass.strength = value;
+  });
+
+gui.add(params, 'rotationSpeed', 0, 4.0, 0.05)
+  .name('リング回転速度');
+
+gui.add(params, 'fogDensity', 0, 0.04, 0.0005)
+  .name('フォグの濃さ')
+  .onChange((value) => {
+    environment.setFogDensity(value);
+  });
+
+// リサイズ処理
+function onResize() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  bloomPass.setSize(w, h);
+}
+window.addEventListener('resize', onResize);
+
+// メインアニメーションループ
+const clock = new THREE.Clock();
+
+renderer.setAnimationLoop(() => {
+  const delta = Math.min(clock.getDelta(), 0.1);
+  const elapsed = clock.elapsedTime;
+
+  controls.update();
+  environment.update(elapsed, delta);
+  holograms.update(elapsed, delta, params.rotationSpeed);
+  modelLoader.update(delta);
+
+  if (renderer.xr.isPresenting) {
+    renderer.render(scene, camera);
+  } else {
+    composer.render();
+  }
+});

@@ -1,0 +1,188 @@
+:root {
+  --neon-color: #00f0ff;
+  --accent-amber: #ff9e2c;
+  --accent-magenta: #ff2a85;
+  --bg-deep: #030614;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: #d6f4ff;
+  font-family: 'Segoe UI', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', sans-serif;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* 左下 SF風半透明 HUD */
+.cyber-hud {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 20;
+  max-width: min(360px, calc(100vw - 40px));
+  padding: 10px 14px;
+  background: rgba(4, 12, 30, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--neon-color) 38%, transparent);
+  border-left: 3px solid var(--neon-color);
+  border-radius: 4px;
+  box-shadow:
+    0 0 18px rgba(0, 0, 0, 0.45),
+    0 0 12px color-mix(in srgb, var(--neon-color) 16%, transparent);
+  pointer-events: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hud-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--neon-color);
+  box-shadow: 0 0 8px var(--neon-color);
+  flex-shrink: 0;
+}
+
+.hud-title {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--neon-color) 85%, #ffffff);
+  opacity: 0.9;
+}
+
+.hud-guide-text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(220, 245, 255, 0.86);
+}
+
+.hud-status {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: rgba(180, 232, 255, 0.85);
+  display: none;
+}
+
+.hud-status.is-visible {
+  display: block;
+}
+
+.hud-status.is-success {
+  color: color-mix(in srgb, var(--neon-color) 80%, #ffffff);
+}
+
+.hud-status.is-error {
+  color: #ff6b9d;
+}
+
+/* ドラッグ＆ドロップ オーバーレイ */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 8, 24, 0.58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.drop-overlay.active {
+  opacity: 1;
+}
+
+.drop-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 42px;
+  border: 1.5px dashed var(--neon-color);
+  border-radius: 8px;
+  background: rgba(5, 16, 40, 0.72);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--neon-color) 28%, transparent);
+}
+
+.drop-label {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--neon-color);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--neon-color) 65%, transparent);
+}
+
+.drop-sub {
+  font-size: 12.5px;
+  color: rgba(220, 245, 255, 0.85);
+}
+
+/* lil-gui カスタマイズ（右上配置・サイバー半透明） */
+.lil-gui.root {
+  position: fixed !important;
+  top: 16px !important;
+  right: 16px !important;
+  z-index: 25 !important;
+  --background-color: rgba(5, 13, 32, 0.78);
+  --text-color: #d6f4ff;
+  --title-background-color: rgba(8, 22, 52, 0.9);
+  --title-text-color: #aef4ff;
+  --widget-color: rgba(16, 40, 82, 0.85);
+  --hover-color: rgba(24, 62, 120, 0.95);
+  --focus-color: rgba(32, 84, 150, 0.95);
+  --number-color: #00f0ff;
+  --string-color: #00f0ff;
+  border: 1px solid color-mix(in srgb, var(--neon-color) 35%, transparent);
+  border-radius: 4px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* WebXR ボタンのレイアウト調整 */
+#XRButton,
+.xr-button-overlay {
+  z-index: 20 !important;
+  border-color: color-mix(in srgb, var(--neon-color) 45%, transparent) !important;
+  background: rgba(4, 12, 30, 0.72) !important;
+  color: #d6f4ff !important;
+  backdrop-filter: blur(8px);
+}

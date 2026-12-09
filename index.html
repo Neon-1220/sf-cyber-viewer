@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SF Cyber Space Viewer</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23030614'/%3E%3Cpolygon points='32,8 54,20 54,44 32,56 10,44 10,20' fill='none' stroke='%2300f0ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2300f0ff'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="canvas-container" aria-label="3D Cyber Space Viewport"></div>
+
+    <aside id="hud-guide" class="cyber-hud" aria-live="polite">
+      <div class="hud-header">
+        <span class="hud-dot" aria-hidden="true"></span>
+        <span class="hud-title">SYSTEM // HOLOGRAPHIC DECK</span>
+      </div>
+      <p class="hud-guide-text">ドラッグ＆ドロップで .glb モデルを空間に配置可能</p>
+      <p id="hud-status" class="hud-status"></p>
+    </aside>
+
+    <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+      <div class="drop-frame">
+        <span class="drop-label">DROP .GLB MODEL</span>
+        <span class="drop-sub">中央デッキへ正規化して配置します</span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
