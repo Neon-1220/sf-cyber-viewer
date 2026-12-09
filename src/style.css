@@ -186,3 +186,284 @@ body {
   color: #d6f4ff !important;
   backdrop-filter: blur(8px);
 }
+
+/* SF コックピット コーナーフレーム */
+.cockpit-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.cockpit-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+  opacity: 0.85;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--neon-color) 55%, transparent));
+  transition: border-color 0.25s ease, filter 0.25s ease;
+}
+
+.cockpit-corner::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  opacity: 0.65;
+  transition: border-color 0.25s ease;
+}
+
+.cockpit-corner--tl {
+  top: 10px;
+  left: 10px;
+  border-top: 2px solid var(--neon-color);
+  border-left: 2px solid var(--neon-color);
+}
+
+.cockpit-corner--tl::after {
+  top: 4px;
+  left: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--neon-color) 70%, #ffffff);
+  border-left: 1px solid color-mix(in srgb, var(--neon-color) 70%, #ffffff);
+}
+
+.cockpit-corner--tr {
+  top: 10px;
+  right: 10px;
+  border-top: 2px solid var(--neon-color);
+  border-right: 2px solid var(--neon-color);
+}
+
+.cockpit-corner--tr::after {
+  top: 4px;
+  right: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--neon-color) 70%, #ffffff);
+  border-right: 1px solid color-mix(in srgb, var(--neon-color) 70%, #ffffff);
+}
+
+.cockpit-corner--bl {
+  bottom: 10px;
+  left: 10px;
+  border-bottom: 2px solid var(--neon-color);
+  border-left: 2px solid var(--neon-color);
+}
+
+.cockpit-corner--bl::after {
+  bottom: 4px;
+  left: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--neon-color) 70%, #ffffff);
+  border-left: 1px solid color-mix(in srgb, var(--neon-color) 70%, #ffffff);
+}
+
+.cockpit-corner--br {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 2px solid var(--neon-color);
+  border-right: 2px solid var(--neon-color);
+}
+
+.cockpit-corner--br::after {
+  bottom: 4px;
+  right: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--neon-color) 70%, #ffffff);
+  border-right: 1px solid color-mix(in srgb, var(--neon-color) 70%, #ffffff);
+}
+
+/* 左上 リアルタイムテレメトリ HUD */
+.cockpit-telemetry {
+  position: fixed;
+  top: 22px;
+  left: 24px;
+  z-index: 20;
+  padding: 9px 13px;
+  background: rgba(4, 12, 30, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--neon-color) 38%, transparent);
+  border-left: 3px solid var(--neon-color);
+  border-radius: 4px;
+  box-shadow:
+    0 0 18px rgba(0, 0, 0, 0.45),
+    0 0 12px color-mix(in srgb, var(--neon-color) 16%, transparent);
+  pointer-events: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.telemetry-header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.telemetry-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--neon-color);
+  box-shadow: 0 0 8px var(--neon-color);
+  flex-shrink: 0;
+}
+
+.telemetry-title {
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--neon-color) 85%, #ffffff);
+  opacity: 0.9;
+}
+
+.telemetry-grid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.telemetry-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.telemetry-label,
+.telemetry-axis {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: rgba(174, 232, 255, 0.72);
+}
+
+.telemetry-value {
+  font-family: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  color: color-mix(in srgb, var(--neon-color) 82%, #ffffff);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--neon-color) 35%, transparent);
+}
+
+.telemetry-fps {
+  min-width: 24px;
+  text-align: right;
+}
+
+.telemetry-divider {
+  width: 1px;
+  height: 14px;
+  background: color-mix(in srgb, var(--neon-color) 32%, transparent);
+}
+
+.telemetry-coords {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.telemetry-coord {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.telemetry-x,
+.telemetry-y,
+.telemetry-z {
+  min-width: 44px;
+  text-align: right;
+}
+
+/* 右下 カメラプリセットボタン群 */
+.cockpit-presets {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.cockpit-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  background: rgba(4, 12, 30, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--neon-color) 36%, transparent);
+  border-radius: 4px;
+  color: rgba(214, 244, 255, 0.85);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 0 14px rgba(0, 0, 0, 0.4);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.cockpit-preset-btn:hover {
+  border-color: color-mix(in srgb, var(--neon-color) 75%, #ffffff);
+  color: #ffffff;
+  background: color-mix(in srgb, var(--neon-color) 10%, rgba(4, 14, 34, 0.84));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--neon-color) 24%, transparent);
+}
+
+.cockpit-preset-btn:focus-visible {
+  border-color: var(--neon-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--neon-color) 40%, transparent);
+}
+
+.cockpit-preset-btn:active {
+  transform: translateY(1px);
+}
+
+.preset-indicator {
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  border: 1px solid color-mix(in srgb, var(--neon-color) 65%, transparent);
+  background: transparent;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.cockpit-preset-btn.is-active {
+  border-color: var(--neon-color);
+  background: color-mix(in srgb, var(--neon-color) 18%, rgba(4, 14, 34, 0.88));
+  color: #ffffff;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--neon-color) 65%, transparent);
+  box-shadow:
+    0 0 16px color-mix(in srgb, var(--neon-color) 32%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--neon-color) 16%, transparent);
+}
+
+.cockpit-preset-btn.is-active .preset-indicator {
+  border-color: var(--neon-color);
+  background-color: var(--neon-color);
+  box-shadow: 0 0 8px var(--neon-color);
+}
+
+@media (max-width: 960px) {
+  .cockpit-presets {
+    right: 16px;
+    bottom: 70px;
+    gap: 6px;
+  }
+
+  .cockpit-preset-btn {
+    padding: 7px 9px;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+  }
+}

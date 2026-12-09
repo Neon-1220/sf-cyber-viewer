@@ -9,12 +9,15 @@ import { createEnvironment } from './scene/environment.js';
 import { createHolograms } from './scene/holograms.js';
 import { setupModelLoader } from './scene/modelLoader.js';
 import { setupControlsAndXR } from './controls/xrSetup.js';
+import { createCockpitHUD } from './ui/hud.js';
 
 const params = {
   neonColor: '#00f0ff',
   bloomStrength: 0.55,
   rotationSpeed: 1.0,
   fogDensity: 0.012,
+  rainEnabled: true,
+  droneSpeed: 1.0,
 };
 
 const container = document.getElementById('canvas-container');
@@ -60,13 +63,18 @@ composer.addPass(outputPass);
 const environment = createEnvironment(scene, {
   neonColor: params.neonColor,
   fogDensity: params.fogDensity,
+  rainEnabled: params.rainEnabled,
 });
 
 const holograms = createHolograms(scene, {
   neonColor: params.neonColor,
+  droneSpeed: params.droneSpeed,
 });
 
 const { controls } = setupControlsAndXR(camera, renderer);
+controls.maxPolarAngle = Math.PI * 0.82;
+
+const cockpitHud = createCockpitHUD({ camera, controls });
 
 const modelLoader = setupModelLoader(scene, {
   deckSurfaceY: holograms.deckSurfaceY,
@@ -101,6 +109,18 @@ gui.add(params, 'fogDensity', 0, 0.04, 0.0005)
     environment.setFogDensity(value);
   });
 
+gui.add(params, 'rainEnabled')
+  .name('サイバー雨 ON/OFF')
+  .onChange((value) => {
+    environment.setRainEnabled(value);
+  });
+
+gui.add(params, 'droneSpeed', 0, 3.0, 0.05)
+  .name('ドローン速度')
+  .onChange((value) => {
+    holograms.setDroneSpeed(value);
+  });
+
 // リサイズ処理
 function onResize() {
   const w = window.innerWidth;
@@ -121,9 +141,10 @@ renderer.setAnimationLoop(() => {
   const delta = Math.min(clock.getDelta(), 0.1);
   const elapsed = clock.elapsedTime;
 
+  cockpitHud.update(delta);
   controls.update();
   environment.update(elapsed, delta);
-  holograms.update(elapsed, delta, params.rotationSpeed);
+  holograms.update(elapsed, delta, params.rotationSpeed, params.droneSpeed);
   modelLoader.update(delta);
 
   if (renderer.xr.isPresenting) {
