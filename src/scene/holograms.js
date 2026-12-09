@@ -44,8 +44,18 @@ const PILLAR_FRAGMENT_SHADER = /* glsl */ `
  */
 export function createHolograms(scene, options = {}) {
   const initialNeon = new THREE.Color(options.neonColor ?? '#00f0ff');
+  const currentNeonColor = initialNeon.clone();
   const amberColor = new THREE.Color(0xff9e2c);
   const magentaColor = new THREE.Color(0xff2a85);
+
+  let droneSpeed = Number.isFinite(Number(options.droneSpeed))
+    ? Number(options.droneSpeed)
+    : 1.0;
+  let scanEnabled = options.scanEnabled ?? true;
+  let scanIntensity = Number.isFinite(Number(options.scanIntensity))
+    ? Math.max(0, Number(options.scanIntensity))
+    : 1.0;
+  let scanTime = 0;
 
   const group = new THREE.Group();
   scene.add(group);
@@ -302,8 +312,323 @@ export function createHolograms(scene, options = {}) {
     group.add(beam);
   }
 
+  // ============================
+  // 4. 軌道データドローン & 周期的スキャンビーム
+  // ============================
+  const droneRootGroup = new THREE.Group();
+  group.add(droneRootGroup);
+
+  const droneShellMat = new THREE.MeshBasicMaterial({
+    color: currentNeonColor.clone(),
+    wireframe: true,
+    transparent: true,
+    opacity: 0.78,
+    blending: THREE.AdditiveBlending,
+  });
+
+  const droneNeonRingMat = new THREE.MeshBasicMaterial({
+    color: currentNeonColor.clone(),
+    transparent: true,
+    opacity: 0.75,
+    blending: THREE.AdditiveBlending,
+  });
+
+  const droneNeonCoreMat = new THREE.MeshStandardMaterial({
+    color: currentNeonColor.clone(),
+    emissive: currentNeonColor.clone(),
+    emissiveIntensity: 1.2,
+    roughness: 0.25,
+    metalness: 0.3,
+  });
+
+  const droneAmberCoreMat = new THREE.MeshStandardMaterial({
+    color: amberColor,
+    emissive: amberColor,
+    emissiveIntensity: 1.25,
+    roughness: 0.25,
+    metalness: 0.3,
+  });
+
+  const droneMagentaCoreMat = new THREE.MeshStandardMaterial({
+    color: magentaColor,
+    emissive: magentaColor,
+    emissiveIntensity: 1.2,
+    roughness: 0.25,
+    metalness: 0.3,
+  });
+
+  const droneAccentRingAmberMat = new THREE.MeshBasicMaterial({
+    color: amberColor.clone().multiplyScalar(1.05),
+    transparent: true,
+    opacity: 0.62,
+    blending: THREE.AdditiveBlending,
+  });
+
+  const droneAccentRingMagentaMat = new THREE.MeshBasicMaterial({
+    color: magentaColor.clone().multiplyScalar(1.05),
+    transparent: true,
+    opacity: 0.62,
+    blending: THREE.AdditiveBlending,
+  });
+
+  const sharedOctaShellGeo = new THREE.OctahedronGeometry(0.36, 0);
+  const sharedIcoShellGeo = new THREE.IcosahedronGeometry(0.38, 0);
+  const sharedOctaDetailedGeo = new THREE.OctahedronGeometry(0.4, 1);
+  const sharedCoreGeo = new THREE.OctahedronGeometry(0.15, 0);
+  const sharedMiniRingAGeo = new THREE.TorusGeometry(0.48, 0.014, 6, 32);
+  const sharedMiniRingBGeo = new THREE.TorusGeometry(0.56, 0.011, 6, 32);
+  const sharedBeamGeo = new THREE.CylinderGeometry(0.012, 0.032, 1, 8, 1, true);
+  const sharedScanOuterRingGeo = new THREE.RingGeometry(0.16, 0.22, 24);
+  const sharedScanInnerRingGeo = new THREE.RingGeometry(0.04, 0.085, 16);
+
+  const droneConfigs = [
+    {
+      radius: 7.8,
+      baseY: 3.65,
+      tiltX: 0.09,
+      tiltZ: -0.06,
+      orbitSpeed: 0.36,
+      orbitDir: 1,
+      initialAngle: 0.4,
+      bobSpeed: 1.7,
+      bobAmp: 0.18,
+      bobPhase: 0.0,
+      spinSpeed: { x: 0.65, y: 1.15, z: 0.35 },
+      scanPhaseOffset: 0.0,
+      scanRadiusX: 1.8,
+      scanRadiusZ: 1.5,
+      scanFreqX: 0.75,
+      scanFreqZ: 1.15,
+      shellGeo: sharedOctaShellGeo,
+      coreMat: droneNeonCoreMat,
+      ringBMat: droneNeonRingMat,
+    },
+    {
+      radius: 8.9,
+      baseY: 4.15,
+      tiltX: -0.08,
+      tiltZ: 0.09,
+      orbitSpeed: 0.27,
+      orbitDir: -1,
+      initialAngle: 2.5,
+      bobSpeed: 1.45,
+      bobAmp: 0.2,
+      bobPhase: 2.1,
+      spinSpeed: { x: -0.5, y: -0.95, z: 0.55 },
+      scanPhaseOffset: 1 / 3,
+      scanRadiusX: 2.1,
+      scanRadiusZ: 1.7,
+      scanFreqX: 0.9,
+      scanFreqZ: 0.65,
+      shellGeo: sharedIcoShellGeo,
+      coreMat: droneAmberCoreMat,
+      ringBMat: droneAccentRingAmberMat,
+    },
+    {
+      radius: 10.0,
+      baseY: 4.25,
+      tiltX: 0.07,
+      tiltZ: 0.07,
+      orbitSpeed: 0.21,
+      orbitDir: 1,
+      initialAngle: 4.4,
+      bobSpeed: 1.25,
+      bobAmp: 0.22,
+      bobPhase: 4.2,
+      spinSpeed: { x: 0.42, y: 0.88, z: -0.6 },
+      scanPhaseOffset: 2 / 3,
+      scanRadiusX: 1.6,
+      scanRadiusZ: 2.2,
+      scanFreqX: 1.1,
+      scanFreqZ: 0.7,
+      shellGeo: sharedOctaDetailedGeo,
+      coreMat: droneMagentaCoreMat,
+      ringBMat: droneAccentRingMagentaMat,
+    },
+  ];
+
+  const drones = droneConfigs.map((cfg) => {
+    const root = new THREE.Group();
+    droneRootGroup.add(root);
+
+    const shell = new THREE.Mesh(cfg.shellGeo, droneShellMat);
+    root.add(shell);
+
+    const core = new THREE.Mesh(sharedCoreGeo, cfg.coreMat);
+    root.add(core);
+
+    const ringA = new THREE.Mesh(sharedMiniRingAGeo, droneNeonRingMat);
+    ringA.rotation.set(Math.PI * 0.35, 0.25, 0);
+    root.add(ringA);
+
+    const ringB = new THREE.Mesh(sharedMiniRingBGeo, cfg.ringBMat);
+    ringB.rotation.set(-Math.PI * 0.28, -0.4, Math.PI * 0.25);
+    root.add(ringB);
+
+    const orbitTiltQuat = new THREE.Quaternion().setFromEuler(
+      new THREE.Euler(cfg.tiltX, 0, cfg.tiltZ)
+    );
+
+    const beamMeshMat = new THREE.MeshBasicMaterial({
+      color: currentNeonColor.clone(),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    const beamMesh = new THREE.Mesh(sharedBeamGeo, beamMeshMat);
+    beamMesh.frustumCulled = false;
+    droneRootGroup.add(beamMesh);
+
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 3)
+    );
+    const beamLineMat = new THREE.LineBasicMaterial({
+      color: currentNeonColor.clone(),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const beamLine = new THREE.Line(lineGeo, beamLineMat);
+    beamLine.frustumCulled = false;
+    droneRootGroup.add(beamLine);
+
+    const scanRingMat = new THREE.MeshBasicMaterial({
+      color: currentNeonColor.clone(),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+    const scanRingGroup = new THREE.Group();
+    droneRootGroup.add(scanRingGroup);
+
+    const scanRingOuter = new THREE.Mesh(sharedScanOuterRingGeo, scanRingMat);
+    scanRingOuter.rotation.x = -Math.PI / 2;
+    scanRingGroup.add(scanRingOuter);
+
+    const scanRingInner = new THREE.Mesh(sharedScanInnerRingGeo, scanRingMat);
+    scanRingInner.rotation.x = -Math.PI / 2;
+    scanRingGroup.add(scanRingInner);
+
+    return {
+      cfg,
+      root,
+      shell,
+      core,
+      ringA,
+      ringB,
+      orbitAngle: cfg.initialAngle,
+      orbitTiltQuat,
+      beamMesh,
+      beamMeshMat,
+      beamLine,
+      beamLineMat,
+      scanRingGroup,
+      scanRingOuter,
+      scanRingInner,
+      scanRingMat,
+    };
+  });
+
+  const SCAN_CYCLE_DURATION = 9.0;
+  const UP_AXIS = new THREE.Vector3(0, 1, 0);
+  const tempPos = new THREE.Vector3();
+  const tempTarget = new THREE.Vector3();
+  const tempDir = new THREE.Vector3();
+
+  function smoothstep(edge0, edge1, x) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function updateDronesAndScans(dtDrone, dtScan) {
+    scanTime += dtScan;
+
+    for (let i = 0; i < drones.length; i++) {
+      const drone = drones[i];
+      const { cfg } = drone;
+
+      drone.orbitAngle += dtDrone * cfg.orbitSpeed * cfg.orbitDir;
+      const cx = Math.cos(drone.orbitAngle) * cfg.radius;
+      const cz = Math.sin(drone.orbitAngle) * cfg.radius;
+
+      tempPos.set(cx, 0, cz).applyQuaternion(drone.orbitTiltQuat);
+      tempPos.y += cfg.baseY + Math.sin(scanTime * cfg.bobSpeed + cfg.bobPhase) * cfg.bobAmp;
+      drone.root.position.copy(tempPos);
+
+      drone.shell.rotation.x += dtDrone * cfg.spinSpeed.x;
+      drone.shell.rotation.y += dtDrone * cfg.spinSpeed.y;
+      drone.shell.rotation.z += dtDrone * cfg.spinSpeed.z;
+      drone.core.rotation.y -= dtDrone * cfg.spinSpeed.y * 1.35;
+      drone.core.rotation.x += dtDrone * cfg.spinSpeed.x * 0.85;
+      drone.ringA.rotation.z += dtDrone * 1.65 * cfg.orbitDir;
+      drone.ringA.rotation.x += dtDrone * 0.65;
+      drone.ringB.rotation.y -= dtDrone * 1.85 * cfg.orbitDir;
+
+      const cyclePhase = ((scanTime / SCAN_CYCLE_DURATION) + cfg.scanPhaseOffset) % 1.0;
+      const fadeIn = smoothstep(0.0, 0.1, cyclePhase);
+      const fadeOut = 1.0 - smoothstep(0.46, 0.58, cyclePhase);
+      const cycleAlpha = cyclePhase < 0.58 ? fadeIn * fadeOut : 0.0;
+      const isActive = scanEnabled && scanIntensity > 0 && cycleAlpha > 0.001;
+
+      drone.beamMesh.visible = isActive;
+      drone.beamLine.visible = isActive;
+      drone.scanRingGroup.visible = isActive;
+
+      if (!isActive) continue;
+
+      const sweepT = scanTime * 0.65 + cfg.scanPhaseOffset * Math.PI * 2;
+      const tx = Math.sin(sweepT * cfg.scanFreqX) * cfg.scanRadiusX * 0.72
+        + Math.cos(sweepT * 0.5) * 0.42;
+      const tz = Math.cos(sweepT * cfg.scanFreqZ) * cfg.scanRadiusZ * 0.72
+        + Math.sin(sweepT * 0.42) * 0.42;
+      tempTarget.set(tx, 0.02, tz);
+
+      const linePos = drone.beamLine.geometry.attributes.position;
+      linePos.setXYZ(0, tempPos.x, tempPos.y, tempPos.z);
+      linePos.setXYZ(1, tempTarget.x, tempTarget.y, tempTarget.z);
+      linePos.needsUpdate = true;
+
+      tempDir.subVectors(tempPos, tempTarget);
+      const beamLen = tempDir.length();
+      if (beamLen > 0.001) {
+        tempDir.divideScalar(beamLen);
+        drone.beamMesh.position.lerpVectors(tempPos, tempTarget, 0.5);
+        drone.beamMesh.scale.set(1, beamLen, 1);
+        drone.beamMesh.quaternion.setFromUnitVectors(UP_AXIS, tempDir);
+      }
+
+      drone.scanRingGroup.position.set(tempTarget.x, 0.022, tempTarget.z);
+      const pulse = 1.0 + 0.16 * Math.sin(scanTime * 6.5 + i * 2.1);
+      drone.scanRingOuter.scale.setScalar(pulse);
+      drone.scanRingOuter.rotation.z += dtScan * 1.45 * cfg.orbitDir;
+      drone.scanRingInner.scale.setScalar(1.0 - 0.14 * Math.sin(scanTime * 6.5 + i * 2.1));
+
+      const shimmer = 0.88 + 0.12 * Math.sin(scanTime * 14.0 + i * 1.7);
+      const strength = cycleAlpha * scanIntensity * shimmer;
+      const colorGain = 0.85 + 0.3 * Math.min(scanIntensity, 2.5);
+
+      drone.beamMeshMat.opacity = Math.min(0.32 * strength, 0.85);
+      drone.beamLineMat.opacity = Math.min(0.85 * strength, 1.0);
+      drone.scanRingMat.opacity = Math.min(0.8 * strength, 1.0);
+
+      drone.beamMeshMat.color.copy(currentNeonColor).multiplyScalar(colorGain);
+      drone.beamLineMat.color.copy(currentNeonColor).multiplyScalar(colorGain);
+      drone.scanRingMat.color.copy(currentNeonColor).multiplyScalar(colorGain);
+    }
+  }
+
+  updateDronesAndScans(0, 0);
+
   function setNeonColor(hexOrColor) {
     const c = new THREE.Color(hexOrColor);
+    currentNeonColor.copy(c);
     deckEdgeMat.color.copy(c);
     neonRimMat.color.copy(c);
     neonRimMat.emissive.copy(c);
@@ -311,10 +636,50 @@ export function createHolograms(scene, options = {}) {
     solidHoloMat.color.copy(c).multiplyScalar(1.25);
     pillarUniforms.uColor.value.copy(c);
     beamMat.color.copy(c);
+
+    droneShellMat.color.copy(c);
+    droneNeonRingMat.color.copy(c);
+    droneNeonCoreMat.color.copy(c);
+    droneNeonCoreMat.emissive.copy(c);
+
+    const colorGain = 0.85 + 0.3 * Math.min(scanIntensity, 2.5);
+    for (const drone of drones) {
+      drone.beamMeshMat.color.copy(c).multiplyScalar(colorGain);
+      drone.beamLineMat.color.copy(c).multiplyScalar(colorGain);
+      drone.scanRingMat.color.copy(c).multiplyScalar(colorGain);
+    }
   }
 
-  function update(elapsed, delta, speedMultiplier = 1.0) {
-    const dt = delta * speedMultiplier;
+  function setDroneSpeed(speed) {
+    const parsed = Number(speed);
+    if (Number.isFinite(parsed)) {
+      droneSpeed = parsed;
+    }
+  }
+
+  function setScanEnabled(enabled) {
+    scanEnabled = Boolean(enabled);
+    updateDronesAndScans(0, 0);
+  }
+
+  function setScanIntensity(intensity) {
+    const parsed = Number(intensity);
+    if (Number.isFinite(parsed)) {
+      scanIntensity = Math.max(0, parsed);
+      updateDronesAndScans(0, 0);
+    }
+  }
+
+  function update(elapsed, delta, speedMultiplier = 1.0, droneSpeedMultiplier) {
+    const safeDelta = Number.isFinite(delta) ? delta : 0;
+    const dt = safeDelta * speedMultiplier;
+    const effectiveDroneSpeed =
+      droneSpeedMultiplier !== undefined &&
+      droneSpeedMultiplier !== null &&
+      Number.isFinite(Number(droneSpeedMultiplier))
+        ? Number(droneSpeedMultiplier)
+        : droneSpeed;
+    const dtDrone = safeDelta * effectiveDroneSpeed;
 
     pillarUniforms.uTime.value = elapsed;
 
@@ -333,6 +698,9 @@ export function createHolograms(scene, options = {}) {
     // 浮遊リングの呼吸アニメーション
     lowerRing1.scale.setScalar(1 + Math.sin(elapsed * 1.8) * 0.015);
     lowerRing2.scale.setScalar(1 + Math.cos(elapsed * 2.1) * 0.02);
+
+    // ドローン公転・自転 & スキャンビーム更新
+    updateDronesAndScans(dtDrone, safeDelta);
   }
 
   return {
@@ -340,5 +708,8 @@ export function createHolograms(scene, options = {}) {
     deckSurfaceY: 0,
     update,
     setNeonColor,
+    setDroneSpeed,
+    setScanEnabled,
+    setScanIntensity,
   };
 }
