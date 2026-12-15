@@ -10,6 +10,9 @@ import { createHolograms } from './scene/holograms.js';
 import { setupModelLoader } from './scene/modelLoader.js';
 import { setupControlsAndXR } from './controls/xrSetup.js';
 import { createCockpitHUD } from './ui/hud.js';
+import { createSceneTools } from './ai/sceneTools.js';
+import { createGeminiClient } from './ai/geminiClient.js';
+import { createAICommanderUI } from './ui/aiCommander.js';
 
 const params = {
   neonColor: '#00f0ff',
@@ -86,40 +89,59 @@ const modelLoader = setupModelLoader(scene, {
 // lil-gui 操作パネル（画面右上・折りたたみ可能）
 const gui = new GUI({ title: 'CYBER DECK CONTROLS' });
 
-gui.addColor(params, 'neonColor')
-  .name('ネオンカラー')
-  .onChange((value) => {
-    environment.setNeonColor(value);
-    holograms.setNeonColor(value);
-    document.documentElement.style.setProperty('--neon-color', value);
-  });
+const guiControllers = {
+  neonColor: gui.addColor(params, 'neonColor')
+    .name('ネオンカラー')
+    .onChange((value) => {
+      environment.setNeonColor(value);
+      holograms.setNeonColor(value);
+      document.documentElement.style.setProperty('--neon-color', value);
+    }),
 
-gui.add(params, 'bloomStrength', 0, 1.8, 0.01)
-  .name('Bloom 強度')
-  .onChange((value) => {
-    bloomPass.strength = value;
-  });
+  bloomStrength: gui.add(params, 'bloomStrength', 0, 1.8, 0.01)
+    .name('Bloom 強度')
+    .onChange((value) => {
+      bloomPass.strength = value;
+    }),
 
-gui.add(params, 'rotationSpeed', 0, 4.0, 0.05)
-  .name('リング回転速度');
+  rotationSpeed: gui.add(params, 'rotationSpeed', 0, 4.0, 0.05)
+    .name('リング回転速度'),
 
-gui.add(params, 'fogDensity', 0, 0.04, 0.0005)
-  .name('フォグの濃さ')
-  .onChange((value) => {
-    environment.setFogDensity(value);
-  });
+  fogDensity: gui.add(params, 'fogDensity', 0, 0.05, 0.0005)
+    .name('フォグの濃さ')
+    .onChange((value) => {
+      environment.setFogDensity(value);
+    }),
 
-gui.add(params, 'rainEnabled')
-  .name('サイバー雨 ON/OFF')
-  .onChange((value) => {
-    environment.setRainEnabled(value);
-  });
+  rainEnabled: gui.add(params, 'rainEnabled')
+    .name('サイバー雨 ON/OFF')
+    .onChange((value) => {
+      environment.setRainEnabled(value);
+    }),
 
-gui.add(params, 'droneSpeed', 0, 3.0, 0.05)
-  .name('ドローン速度')
-  .onChange((value) => {
-    holograms.setDroneSpeed(value);
-  });
+  droneSpeed: gui.add(params, 'droneSpeed', 0, 3.0, 0.05)
+    .name('ドローン速度')
+    .onChange((value) => {
+      holograms.setDroneSpeed(value);
+    }),
+};
+
+// AI コマンダー（Gemini Function Calling 連携）
+const sceneTools = createSceneTools({
+  params,
+  bloomPass,
+  environment,
+  holograms,
+  cockpitHud,
+  controllers: guiControllers,
+});
+
+const geminiClient = createGeminiClient({
+  sceneTools,
+  defaultModel: 'gemini-2.5-flash',
+});
+
+createAICommanderUI({ geminiClient });
 
 // リサイズ処理
 function onResize() {
