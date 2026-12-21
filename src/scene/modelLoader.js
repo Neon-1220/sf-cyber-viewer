@@ -29,6 +29,7 @@ export function setupModelLoader(scene, options = {}) {
   const targetSize = options.targetSize ?? 2.8;
   const dropOverlayEl = options.dropOverlayEl ?? null;
   const statusEl = options.statusEl ?? null;
+  const onDataFileDrop = typeof options.onDataFileDrop === 'function' ? options.onDataFileDrop : null;
 
   const loader = new GLTFLoader();
   const modelRoot = new THREE.Group();
@@ -159,7 +160,20 @@ export function setupModelLoader(scene, options = {}) {
     const files = event.dataTransfer?.files;
     if (!files || files.length === 0) return;
 
-    loadGlbFile(files[0]);
+    const file = files[0];
+    const lowerName = file.name.toLowerCase();
+
+    if ((lowerName.endsWith('.json') || lowerName.endsWith('.csv')) && onDataFileDrop) {
+      onDataFileDrop(file);
+      return;
+    }
+
+    if (lowerName.endsWith('.glb')) {
+      loadGlbFile(file);
+      return;
+    }
+
+    setStatus('エラー: .glb / .json / .csv 形式のファイルを選択してください', 'error');
   }
 
   window.addEventListener('dragenter', onDragEnter);

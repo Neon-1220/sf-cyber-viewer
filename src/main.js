@@ -13,6 +13,9 @@ import { createCockpitHUD } from './ui/hud.js';
 import { createSceneTools } from './ai/sceneTools.js';
 import { createGeminiClient } from './ai/geminiClient.js';
 import { createAICommanderUI } from './ui/aiCommander.js';
+import { createStockHologram } from './scene/stockHologram.js';
+import { createStockPanelUI } from './ui/stockPanel.js';
+import stocksSample from './data/stocksSample.json';
 
 const params = {
   neonColor: '#00f0ff',
@@ -21,6 +24,7 @@ const params = {
   fogDensity: 0.012,
   rainEnabled: true,
   droneSpeed: 1.0,
+  stockDashboardEnabled: true,
 };
 
 const container = document.getElementById('canvas-container');
@@ -79,11 +83,36 @@ controls.maxPolarAngle = Math.PI * 0.82;
 
 const cockpitHud = createCockpitHUD({ camera, controls });
 
+let stockPanel = null;
+const stockHologram = createStockHologram(scene, {
+  camera,
+  renderer,
+  initialStocks: stocksSample,
+  enabled: params.stockDashboardEnabled,
+  layout: 'ORBIT',
+  onFocusRequest: (camPos, targetPos) => {
+    cockpitHud.focusPoint(camPos, targetPos);
+  },
+  onSelectStock: () => {
+    stockPanel?.sync?.();
+  },
+  onStateChange: () => {
+    stockPanel?.sync?.();
+  },
+});
+
+stockPanel = createStockPanelUI({
+  stockHologram,
+});
+
 const modelLoader = setupModelLoader(scene, {
   deckSurfaceY: holograms.deckSurfaceY,
   targetSize: 2.8,
   dropOverlayEl,
   statusEl,
+  onDataFileDrop: (file) => {
+    stockPanel.loadFile(file);
+  },
 });
 
 // lil-gui 操作パネル（画面右上・折りたたみ可能）
@@ -124,6 +153,13 @@ const guiControllers = {
     .onChange((value) => {
       holograms.setDroneSpeed(value);
     }),
+
+  stockDashboardEnabled: gui.add(params, 'stockDashboardEnabled')
+    .name('株価ホログラム ON/OFF')
+    .onChange((value) => {
+      stockHologram.setEnabled(value);
+      stockPanel.sync();
+    }),
 };
 
 // AI コマンダー（Gemini Function Calling 連携）
@@ -133,6 +169,8 @@ const sceneTools = createSceneTools({
   environment,
   holograms,
   cockpitHud,
+  stockHologram,
+  stockPanel,
   controllers: guiControllers,
 });
 
@@ -167,6 +205,7 @@ renderer.setAnimationLoop(() => {
   controls.update();
   environment.update(elapsed, delta);
   holograms.update(elapsed, delta, params.rotationSpeed, params.droneSpeed);
+  stockHologram.update(elapsed, delta);
   modelLoader.update(delta);
 
   if (renderer.xr.isPresenting) {
