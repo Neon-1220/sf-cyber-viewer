@@ -124,6 +124,64 @@ export const SCENE_TOOL_DECLARATIONS = [
       required: ['preset'],
     },
   },
+  {
+    name: 'set_stock_dashboard',
+    description: '3D株価ホログラムダッシュボードの表示ON/OFFおよび3種類のレイアウト切替を行う。',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        enabled: {
+          type: 'BOOLEAN',
+          description: '株価ホログラムを表示するかどうか（true: ON / false: OFF）',
+        },
+        layout: {
+          type: 'STRING',
+          enum: ['ORBIT', 'SECTOR', 'RANK'],
+          description:
+            'レイアウト: ORBIT（中央デッキ周囲に円形配置）/ SECTOR（セクター別クラスター）/ RANK（騰落率順の3D階段バー）',
+        },
+      },
+    },
+  },
+  {
+    name: 'focus_stock',
+    description:
+      '指定された銘柄（ティッカーまたは銘柄名の一部による曖昧一致）を選択し、カメラをその3Dノードへ滑らかにフォーカスして詳細カードを表示する。',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        ticker: {
+          type: 'STRING',
+          description: '対象銘柄のティッカーまたは銘柄名（例: NVDA, 6758, ソニー, トレンドマイクロ）',
+        },
+      },
+      required: ['ticker'],
+    },
+  },
+  {
+    name: 'filter_stocks',
+    description: '市場・セクター・騰落傾向の条件で株価ホログラムの該当銘柄を強調表示し、非該当銘柄を半透明・縮小する。',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        market: {
+          type: 'STRING',
+          enum: ['ALL', 'US', 'JP'],
+          description: '市場フィルタ（ALL: 全市場 / US: 米国株 / JP: 日本株）',
+        },
+        sector: {
+          type: 'STRING',
+          description:
+            'セクター名の部分一致フィルタ（例: サイバーセキュリティ, AI / 半導体, クラウド / 通信, テック / エンタメ）。解除する場合は "ALL" または空文字',
+        },
+        trend: {
+          type: 'STRING',
+          enum: ['ALL', 'UP', 'DOWN'],
+          description: '騰落傾向フィルタ（ALL: すべて / UP: 上昇銘柄のみ / DOWN: 下落銘柄のみ）',
+        },
+      },
+    },
+  },
 ];
 
 /**
@@ -135,6 +193,8 @@ export function createSceneTools({
   environment,
   holograms,
   cockpitHud,
+  stockHologram,
+  stockPanel,
   controllers = {},
 }) {
   const extraState = {
@@ -145,6 +205,7 @@ export function createSceneTools({
   };
 
   function getState() {
+    const stockState = stockHologram?.getState?.();
     return {
       neonColor: params.neonColor,
       bloomStrength: params.bloomStrength,
@@ -156,7 +217,28 @@ export function createSceneTools({
       scanEnabled: extraState.scanEnabled,
       scanIntensity: extraState.scanIntensity,
       cameraPreset: extraState.cameraPreset,
+      stockDashboardEnabled: stockState?.enabled ?? params.stockDashboardEnabled ?? false,
+      stockLayout: stockState?.layout ?? 'ORBIT',
+      stockFilter: stockState?.filter ?? { market: 'ALL', sector: '', trend: 'ALL' },
+      selectedTicker: stockState?.selectedStock?.ticker ?? null,
     };
+  }
+
+  function getStockCatalogSummary() {
+    const list = stockHologram?.getStocks?.() || [];
+    if (list.length === 0) {
+      return '現在展開中の銘柄データはありません。';
+    }
+    return list
+      .map((s) => {
+        const sign = Number(s.changePct) >= 0 ? '+' : '';
+        return `- ${s.ticker} (${s.name}) | ${s.market} | ${s.sector} | ${sign}${Number(s.changePct).toFixed(1)}%`;
+      })
+      .join('\n');
+  }
+
+  function getStocks() {
+    return stockHologram?.getStocks?.() || [];
   }
 
   function applySceneVisuals(args = {}) {
@@ -304,6 +386,95 @@ export function createSceneTools({
     };
   }
 
+  function applyStockDashboard(args = {}) {
+    const applied = {};
+
+    if (typeof args.enabled === 'boolean') {
+      params.stockDashboardEnabled = args.enabled;
+      stockHologram?.setEnabled?.(args.enabled);
+      controllers.stockDashboardEnabled?.updateDisplay?.();
+      applied.enabled = args.enabled;
+    }
+
+    if (args.layout !== undefined) {
+      const ok = stockHologram?.setLayout?.(args.layout);
+      if (ok) {
+        const st = stockHologram?.getState?.();
+        applied.layout = st?.layout ?? String(args.layout).toUpperCase();
+      }
+    }
+
+    stockPanel?.sync?.();
+
+    return {
+      ok: Object.keys(applied).length > 0,
+      name: 'set_stock_dashboard',
+      applied,
+      summary: `株価ホログラムを更新 (${Object.keys(applied).join(', ') || '変更なし'})`,
+    };
+  }
+
+  function applyFocusStock(args = {}) {
+    const query = typeof args.ticker === 'string' ? args.ticker.trim() : '';
+    if (!query) {
+      return {
+        ok: false,
+        name: 'focus_stock',
+        applied: {},
+        error: '銘柄ティッカーまたは銘柄名を指定してください',
+      };
+    }
+
+    const stock = stockHologram?.focusStock?.(query);
+    if (!stock) {
+      return {
+        ok: false,
+        name: 'focus_stock',
+        applied: {},
+        error: `該当する銘柄が見つかりませんでした: ${query}`,
+      };
+    }
+
+    params.stockDashboardEnabled = true;
+    controllers.stockDashboardEnabled?.updateDisplay?.();
+    stockPanel?.sync?.();
+
+    return {
+      ok: true,
+      name: 'focus_stock',
+      applied: { ticker: stock.ticker, name: stock.name },
+      summary: `${stock.ticker}（${stock.name}）へフォーカス`,
+    };
+  }
+
+  function applyFilterStocks(args = {}) {
+    const criteria = {};
+    if (args.market !== undefined) criteria.market = args.market;
+    if (args.sector !== undefined) criteria.sector = args.sector;
+    if (args.trend !== undefined) criteria.trend = args.trend;
+
+    const matchedCount = stockHologram?.applyFilter?.(criteria) ?? 0;
+    const state = stockHologram?.getState?.();
+    if (state && !state.enabled) {
+      params.stockDashboardEnabled = true;
+      stockHologram?.setEnabled?.(true);
+      controllers.stockDashboardEnabled?.updateDisplay?.();
+    }
+    stockPanel?.sync?.();
+
+    return {
+      ok: true,
+      name: 'filter_stocks',
+      applied: {
+        ...(args.market !== undefined ? { market: state?.filter?.market ?? args.market } : {}),
+        ...(args.sector !== undefined ? { sector: state?.filter?.sector || 'ALL' } : {}),
+        ...(args.trend !== undefined ? { trend: state?.filter?.trend ?? args.trend } : {}),
+        matched: matchedCount,
+      },
+      summary: `銘柄フィルタを適用（一致 ${matchedCount} 件）`,
+    };
+  }
+
   function executeToolCall(name, args = {}) {
     const safeArgs = args && typeof args === 'object' ? args : {};
     switch (name) {
@@ -315,6 +486,12 @@ export function createSceneTools({
         return applyDroneBehavior(safeArgs);
       case 'set_camera_preset':
         return applyCameraPreset(safeArgs);
+      case 'set_stock_dashboard':
+        return applyStockDashboard(safeArgs);
+      case 'focus_stock':
+        return applyFocusStock(safeArgs);
+      case 'filter_stocks':
+        return applyFilterStocks(safeArgs);
       default:
         return {
           ok: false,
@@ -329,5 +506,7 @@ export function createSceneTools({
     declarations: SCENE_TOOL_DECLARATIONS,
     executeToolCall,
     getState,
+    getStocks,
+    getStockCatalogSummary,
   };
 }

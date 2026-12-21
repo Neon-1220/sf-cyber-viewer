@@ -56,9 +56,26 @@ function buildLocalExecutionSummary(executedTools) {
     if (t.name === 'set_drone_behavior') {
       return '軌道ドローン';
     }
+    if (t.name === 'set_stock_dashboard') {
+      return t.applied?.layout ? `株価レイアウト[${t.applied.layout}]` : '株価ホログラム';
+    }
+    if (t.name === 'focus_stock' && t.applied?.ticker) {
+      return `銘柄フォーカス[${t.applied.ticker}]`;
+    }
+    if (t.name === 'filter_stocks') {
+      return `銘柄フィルタ(${t.applied?.matched ?? '-'}件)`;
+    }
     return t.name;
   });
   return `了解。${labels.join('・')}のシーケンスを更新しました。`;
+}
+
+function findTopOrBottomStock(stocks, pickTop = true) {
+  if (!Array.isArray(stocks) || stocks.length === 0) return null;
+  return stocks.reduce((best, cur) => {
+    if (!best) return cur;
+    return pickTop ? (cur.changePct > best.changePct ? cur : best) : (cur.changePct < best.changePct ? cur : best);
+  }, null);
 }
 
 function runDemoIntentMatcher(userText, sceneTools) {
@@ -66,6 +83,7 @@ function runDemoIntentMatcher(userText, sceneTools) {
   const lower = text.toLowerCase();
   const calls = [];
   let reply = '';
+  const stocks = sceneTools.getStocks?.() || [];
 
   const hasAny = (keywords) => keywords.some((kw) => lower.includes(kw));
 
@@ -106,14 +124,18 @@ function runDemoIntentMatcher(userText, sceneTools) {
       },
       { name: 'set_weather', args: { rainEnabled: true, rainSpeed: 1.0 } },
       { name: 'set_drone_behavior', args: { droneSpeed: 1.0, scanEnabled: true, scanIntensity: 1.0 } },
+      { name: 'set_stock_dashboard', args: { enabled: true, layout: 'ORBIT' } },
+      { name: 'filter_stocks', args: { market: 'ALL', sector: 'ALL', trend: 'ALL' } },
       { name: 'set_camera_preset', args: { preset: 'OVERVIEW' } }
     );
-    reply = '全システムを標準ステータス（シアン基準・OVERVIEW）へ初期化しました。';
+    reply = '全システムおよび株価ホログラム（ORBIT・全銘柄）を標準ステータスへ初期化しました。';
   } else {
     // 個別・複合キーワードによる柔軟なフォールバック解釈
     const visualsArgs = {};
     const weatherArgs = {};
     const droneArgs = {};
+    const dashboardArgs = {};
+    const filterArgs = {};
 
     if (hasAny(['赤', 'レッド', '紅', 'crimson'])) visualsArgs.neonColor = '#ff2a55';
     else if (hasAny(['マゼンタ', 'ピンク', 'magenta', '桃'])) visualsArgs.neonColor = '#ff2a85';
@@ -151,6 +173,63 @@ function runDemoIntentMatcher(userText, sceneTools) {
       droneArgs.scanIntensity = 1.65;
     }
 
+    // 株価ホログラムの表示・レイアウト
+    if (hasAny(['株価オフ', '株価を消', '株価非表示', 'ダッシュボードオフ'])) {
+      dashboardArgs.enabled = false;
+    } else if (hasAny(['株価オン', '株価表示', 'ダッシュボードオン'])) {
+      dashboardArgs.enabled = true;
+    }
+
+    if (hasAny(['ランキング', '順位', 'ランク', 'rank'])) {
+      dashboardArgs.enabled = true;
+      dashboardArgs.layout = 'RANK';
+    } else if (hasAny(['セクター別', 'セクター表示', '業種別', 'クラスター', 'sector'])) {
+      dashboardArgs.enabled = true;
+      dashboardArgs.layout = 'SECTOR';
+    } else if (hasAny(['オービット', '円形', 'orbit'])) {
+      dashboardArgs.enabled = true;
+      dashboardArgs.layout = 'ORBIT';
+    }
+
+    // 株価フィルタ判定
+    if (hasAny(['フィルタ解除', 'フィルター解除', 'フィルタを解除', '全銘柄', '全部表示', 'すべて表示'])) {
+      filterArgs.market = 'ALL';
+      filterArgs.sector = 'ALL';
+      filterArgs.trend = 'ALL';
+    } else {
+      if (hasAny(['米国株', 'アメリカ株', 'us株', '米国のみ', '米国だけ'])) filterArgs.market = 'US';
+      else if (hasAny(['日本株', '国内株', 'jp株', '日本のみ', '日本だけ'])) filterArgs.market = 'JP';
+
+      if (hasAny(['サイバーセキュリティ', 'サイバー関連', 'セキュリティ関連', 'セキュリティ'])) {
+        filterArgs.sector = 'サイバーセキュリティ';
+      } else if (hasAny(['半導体', 'ai関連', 'ai / 半導体'])) {
+        filterArgs.sector = 'AI / 半導体';
+      } else if (hasAny(['クラウド', '通信'])) {
+        filterArgs.sector = 'クラウド / 通信';
+      } else if (hasAny(['エンタメ', 'テック / エンタメ'])) {
+        filterArgs.sector = 'テック / エンタメ';
+      }
+
+      const wantsTop = hasAny(['一番上が', '最も上が', 'トップ', '上昇トップ', '一番上昇']);
+      const wantsBottom = hasAny(['一番下が', '最も下が', 'ワースト', '一番下落']);
+
+      if (!wantsTop && !wantsBottom) {
+        if (hasAny(['上がっている', '上昇銘柄', '上昇のみ', 'プラスのみ', 'プラスだけ', '上がって'])) {
+          filterArgs.trend = 'UP';
+        } else if (hasAny(['下がっている', '下落銘柄', '下落のみ', 'マイナスのみ', 'マイナスだけ', '下がって'])) {
+          filterArgs.trend = 'DOWN';
+        }
+      } else {
+        const picked = findTopOrBottomStock(stocks, wantsTop);
+        if (picked) {
+          calls.push({ name: 'focus_stock', args: { ticker: picked.ticker } });
+          reply = wantsTop
+            ? `現在の上昇トップ銘柄 ${picked.ticker}（${picked.name} / +${picked.changePct.toFixed(1)}%）へフォーカスしました。`
+            : `現在の下落最大銘柄 ${picked.ticker}（${picked.name} / ${picked.changePct.toFixed(1)}%）へフォーカスしました。`;
+        }
+      }
+    }
+
     if (Object.keys(visualsArgs).length > 0) {
       calls.push({ name: 'set_scene_visuals', args: visualsArgs });
     }
@@ -160,12 +239,31 @@ function runDemoIntentMatcher(userText, sceneTools) {
     if (Object.keys(droneArgs).length > 0) {
       calls.push({ name: 'set_drone_behavior', args: droneArgs });
     }
+    if (Object.keys(dashboardArgs).length > 0) {
+      calls.push({ name: 'set_stock_dashboard', args: dashboardArgs });
+    }
+    if (Object.keys(filterArgs).length > 0) {
+      calls.push({ name: 'filter_stocks', args: filterArgs });
+    }
+
+    // 銘柄名・ティッカーの直接指定によるフォーカス
+    if (!calls.some((c) => c.name === 'focus_stock')) {
+      const matchedStock = stocks.find(
+        (s) =>
+          (s.ticker && lower.includes(s.ticker.toLowerCase())) ||
+          (s.name && s.name.length >= 2 && lower.includes(s.name.toLowerCase())) ||
+          (s.name && lower.includes(s.name.replace(/グループ|株式会社/g, '').toLowerCase()) && s.name.replace(/グループ|株式会社/g, '').length >= 2)
+      );
+      if (matchedStock) {
+        calls.push({ name: 'focus_stock', args: { ticker: matchedStock.ticker } });
+      }
+    }
 
     if (hasAny(['デッキに降り', 'デッキレベル', 'デッキ上', '一人称', 'deck'])) {
       calls.push({ name: 'set_camera_preset', args: { preset: 'DECK LEVEL' } });
     } else if (hasAny(['ローアングル', '下から', '見上げ', 'low'])) {
       calls.push({ name: 'set_camera_preset', args: { preset: 'LOW ANGLE' } });
-    } else if (hasAny(['全体', '俯瞰', '戻', 'overview'])) {
+    } else if (hasAny(['全体', '俯瞰', 'overview'])) {
       calls.push({ name: 'set_camera_preset', args: { preset: 'OVERVIEW' } });
     }
 
@@ -174,7 +272,7 @@ function runDemoIntentMatcher(userText, sceneTools) {
         ok: true,
         mode: 'demo',
         reply:
-          'デモモード待機中。「緊急警戒モード」「静かな雨の夜」「デッキに降りる」「デフォルトに戻す」等の指示をお試しください（設定⚙から Gemini API キー登録で自由な自然言語操作が有効になります）。',
+          'デモモード待機中。「米国株をランキング表示」「サイバー関連だけ光らせて」「一番上がっている銘柄」「フィルタ解除」「緊急警戒モード」等をお試しください。',
         executedTools: [],
       };
     }
@@ -226,9 +324,14 @@ export function createGeminiClient({ sceneTools, defaultModel = DEFAULT_MODEL })
 
   async function requestGenerateContent(apiKey, model, contents) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const catalogSummary = sceneTools.getStockCatalogSummary?.() || '';
+    const dynamicInstruction = catalogSummary
+      ? `${SYSTEM_INSTRUCTION}\n\n現在空間に展開されている銘柄一覧（ticker | name | market | sector | changePct）:\n${catalogSummary}\nユーザーの要望に応じて focus_stock / filter_stocks / set_stock_dashboard も積極的に組み合わせてください。`
+      : SYSTEM_INSTRUCTION;
+
     const body = {
       systemInstruction: {
-        parts: [{ text: SYSTEM_INSTRUCTION }],
+        parts: [{ text: dynamicInstruction }],
       },
       contents,
       tools: [

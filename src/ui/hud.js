@@ -191,6 +191,38 @@ export function createCockpitHUD({ camera, controls } = {}) {
     }
   }
 
+  function toVector3(value) {
+    if (!value) return null;
+    if (value.isVector3) return value.clone();
+    if (Array.isArray(value) && value.length >= 3) {
+      const [x, y, z] = value;
+      if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+        return new THREE.Vector3(x, y, z);
+      }
+    }
+    if (Number.isFinite(value.x) && Number.isFinite(value.y) && Number.isFinite(value.z)) {
+      return new THREE.Vector3(value.x, value.y, value.z);
+    }
+    return null;
+  }
+
+  function focusPoint(position, target) {
+    if (disposed || !camera || !controls) return false;
+    const posVec = toVector3(position);
+    const targetVec = toVector3(target);
+    if (!posVec || !targetVec) return false;
+
+    updateActiveButtonState(null);
+    activeTransition = {
+      position: posVec,
+      target: targetVec,
+      elapsed: 0,
+      prevPosDist: Infinity,
+      stalledFrames: 0,
+    };
+    return true;
+  }
+
   function setPreset(key) {
     if (disposed) return false;
     const preset = resolvePreset(key);
@@ -323,6 +355,7 @@ export function createCockpitHUD({ camera, controls } = {}) {
   return {
     update,
     setPreset,
+    focusPoint,
     dispose,
   };
 }
