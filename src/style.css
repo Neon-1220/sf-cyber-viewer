@@ -994,6 +994,50 @@ body {
   padding-right: 1px;
 }
 
+.stock-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stock-source-badge {
+  font-family: 'Cascadia Mono', 'Consolas', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.stock-source-badge.is-live {
+  color: #82f5ce;
+  border-color: rgba(0, 228, 190, 0.55);
+  background: rgba(0, 228, 190, 0.14);
+}
+
+.stock-source-badge.is-sample {
+  color: #ffcf7d;
+  border-color: rgba(255, 158, 44, 0.55);
+  background: rgba(255, 158, 44, 0.14);
+}
+
+.stock-source-badge.is-custom {
+  color: #ff9ec4;
+  border-color: rgba(255, 42, 133, 0.55);
+  background: rgba(255, 42, 133, 0.14);
+}
+
+.stock-updated-at {
+  font-family: 'Cascadia Mono', 'Consolas', monospace;
+  font-size: 9px;
+  color: rgba(174, 218, 240, 0.78);
+  white-space: nowrap;
+}
+
 .stock-controls-row {
   display: flex;
   align-items: center;
