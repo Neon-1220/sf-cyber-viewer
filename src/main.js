@@ -105,6 +105,33 @@ stockPanel = createStockPanelUI({
   stockHologram,
 });
 
+// 起動時に最新スナップショット (public/data/stocks.json) を読込、失敗時は SAMPLE へフォールバック
+async function loadLatestStockSnapshot() {
+  try {
+    const url = `${import.meta.env.BASE_URL}data/stocks.json?t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const payload = await res.json();
+    const list = Array.isArray(payload?.stocks) ? payload.stocks : Array.isArray(payload) ? payload : [];
+    if (list.length === 0) {
+      throw new Error('Empty stock list');
+    }
+    stockHologram.setStocks(list, { snap: true });
+    stockPanel.setDataMeta({
+      source: 'LIVE SNAPSHOT',
+      updatedAt: payload?.updatedAt || null,
+    });
+  } catch {
+    stockPanel.setDataMeta({
+      source: 'SAMPLE',
+      updatedAt: null,
+    });
+  }
+}
+loadLatestStockSnapshot();
+
 const modelLoader = setupModelLoader(scene, {
   deckSurfaceY: holograms.deckSurfaceY,
   targetSize: 2.8,

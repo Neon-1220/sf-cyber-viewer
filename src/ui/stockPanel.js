@@ -123,6 +123,21 @@ export function createStockPanelUI({ stockHologram, onStocksLoaded } = {}) {
   let disposed = false;
   let isCollapsed = false;
   let noticeTimer = null;
+  let dataMeta = { source: 'SAMPLE', updatedAt: null };
+
+  function formatUpdatedAtJst(isoString) {
+    if (!isoString) return 'DATA UPDATED: --';
+    const d = new Date(isoString);
+    if (Number.isNaN(d.getTime())) return 'DATA UPDATED: --';
+    const jstMs = d.getTime() + 9 * 60 * 60 * 1000;
+    const jst = new Date(jstMs);
+    const yyyy = jst.getUTCFullYear();
+    const mm = String(jst.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(jst.getUTCDate()).padStart(2, '0');
+    const hh = String(jst.getUTCHours()).padStart(2, '0');
+    const min = String(jst.getUTCMinutes()).padStart(2, '0');
+    return `DATA UPDATED: ${yyyy}-${mm}-${dd} ${hh}:${min} JST`;
+  }
 
   const panelEl = document.createElement('aside');
   panelEl.className = 'stock-panel';
@@ -218,6 +233,19 @@ export function createStockPanelUI({ stockHologram, onStocksLoaded } = {}) {
   filterBadgeEl.className = 'stock-filter-badge';
   filterBadgeEl.hidden = true;
 
+  const metaRowEl = document.createElement('div');
+  metaRowEl.className = 'stock-meta-row';
+
+  const sourceBadgeEl = document.createElement('span');
+  sourceBadgeEl.className = 'stock-source-badge is-sample';
+  sourceBadgeEl.textContent = 'SAMPLE';
+
+  const updatedAtEl = document.createElement('span');
+  updatedAtEl.className = 'stock-updated-at';
+  updatedAtEl.textContent = 'DATA UPDATED: --';
+
+  metaRowEl.append(sourceBadgeEl, updatedAtEl);
+
   const noticeEl = document.createElement('div');
   noticeEl.className = 'stock-notice';
   noticeEl.hidden = true;
@@ -225,7 +253,7 @@ export function createStockPanelUI({ stockHologram, onStocksLoaded } = {}) {
   const contentEl = document.createElement('div');
   contentEl.className = 'stock-content';
 
-  bodyEl.append(controlsRow, filterBadgeEl, noticeEl, contentEl);
+  bodyEl.append(metaRowEl, controlsRow, filterBadgeEl, noticeEl, contentEl);
   panelEl.append(headerEl, bodyEl);
   document.body.appendChild(panelEl);
 
@@ -302,8 +330,8 @@ export function createStockPanelUI({ stockHologram, onStocksLoaded } = {}) {
     metricsGrid.className = 'stock-metrics-grid';
 
     const metrics = [
-      ['予想PER', stock.per !== null ? `${stock.per.toFixed(1)}x` : '--'],
-      ['配当利回り', stock.dividendYield !== null ? `${stock.dividendYield.toFixed(2)}%` : '--'],
+      ['予想PER', stock.per !== null ? `${stock.per.toFixed(1)}x` : 'N/A'],
+      ['配当利回り', stock.dividendYield !== null ? `${stock.dividendYield.toFixed(2)}%` : 'N/A'],
       ['比重', `${stock.weight} / 10`],
     ];
     for (const [label, val] of metrics) {
@@ -387,10 +415,35 @@ export function createStockPanelUI({ stockHologram, onStocksLoaded } = {}) {
     return wrap;
   }
 
+  function syncMetaUI() {
+    const src = String(dataMeta.source || 'SAMPLE').toUpperCase();
+    sourceBadgeEl.textContent = src;
+    sourceBadgeEl.classList.remove('is-live', 'is-sample', 'is-custom');
+    if (src === 'LIVE SNAPSHOT') {
+      sourceBadgeEl.classList.add('is-live');
+    } else if (src === 'CUSTOM FILE') {
+      sourceBadgeEl.classList.add('is-custom');
+    } else {
+      sourceBadgeEl.classList.add('is-sample');
+    }
+    updatedAtEl.textContent = formatUpdatedAtJst(dataMeta.updatedAt);
+  }
+
+  function setDataMeta(meta = {}) {
+    if (meta.source !== undefined) {
+      dataMeta.source = String(meta.source || 'SAMPLE').toUpperCase();
+    }
+    if (meta.updatedAt !== undefined) {
+      dataMeta.updatedAt = meta.updatedAt || null;
+    }
+    syncMetaUI();
+  }
+
   function sync() {
     if (disposed || !stockHologram) return;
     const state = stockHologram.getState();
 
+    syncMetaUI();
     panelEl.classList.toggle('is-hidden-mode', !state.enabled);
     countBadgeEl.textContent = `${state.matchedCount}/${state.totalCount}`;
 
@@ -429,6 +482,7 @@ export function createStockPanelUI({ stockHologram, onStocksLoaded } = {}) {
       const parsedStocks = parseStockDataText(text, file.name);
       stockHologram?.setStocks?.(parsedStocks);
       stockHologram?.setEnabled?.(true);
+      setDataMeta({ source: 'CUSTOM FILE', updatedAt: new Date().toISOString() });
       onStocksLoaded?.(parsedStocks, file.name);
       if (isCollapsed) setCollapsed(false);
       showNotice(`読込完了: ${file.name} (${parsedStocks.length}銘柄)`, false);
@@ -473,6 +527,7 @@ export function createStockPanelUI({ stockHologram, onStocksLoaded } = {}) {
 
   return {
     sync,
+    setDataMeta,
     loadFile,
     dispose,
   };

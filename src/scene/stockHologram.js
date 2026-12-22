@@ -123,8 +123,17 @@ function normalizeStockItem(raw, index = 0) {
       ? 'JPY'
       : 'USD';
 
+  const parseOptionalNumber = (value) => {
+    if (value === null || value === undefined || value === '' || typeof value === 'boolean') {
+      return null;
+    }
+    const num = Number(value);
+    return Number.isFinite(num) ? num : null;
+  };
+
   return {
     ticker,
+    symbol: String(raw?.symbol ?? (market === 'JP' ? `${ticker}.T` : ticker)).trim(),
     name: String(raw?.name ?? ticker).trim(),
     market,
     sector: String(raw?.sector ?? 'その他').trim() || 'その他',
@@ -132,9 +141,10 @@ function normalizeStockItem(raw, index = 0) {
     currency,
     changePct: Number.isFinite(Number(raw?.changePct)) ? Number(raw.changePct) : 0,
     weight: clamp(Number.isFinite(Number(raw?.weight)) ? Number(raw.weight) : 5, 1, 10),
-    per: Number.isFinite(Number(raw?.per)) ? Number(raw.per) : null,
-    dividendYield: Number.isFinite(Number(raw?.dividendYield)) ? Number(raw.dividendYield) : null,
+    per: parseOptionalNumber(raw?.per),
+    dividendYield: parseOptionalNumber(raw?.dividendYield),
     memo: String(raw?.memo ?? '').trim(),
+    history: Array.isArray(raw?.history) ? raw.history : [],
   };
 }
 
@@ -753,11 +763,11 @@ export function createStockHologram(scene, options = {}) {
     }
   }
 
-  function setStocks(stockList) {
+  function setStocks(stockList, opts = {}) {
     if (!Array.isArray(stockList) || stockList.length === 0) return false;
     selectedTicker = null;
     hoveredTicker = null;
-    buildNodes(stockList, false);
+    buildNodes(stockList, Boolean(opts?.snap));
     return true;
   }
 

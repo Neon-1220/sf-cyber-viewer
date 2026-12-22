@@ -1,0 +1,110 @@
+[
+  {
+    "symbol": "NVDA",
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "market": "US",
+    "sector": "AI / 半導体",
+    "weight": 10,
+    "memo": "生成AI・データセンター向けGPUで圧倒的シェアを握る中核銘柄。"
+  },
+  {
+    "symbol": "PANW",
+    "ticker": "PANW",
+    "name": "Palo Alto Networks",
+    "market": "US",
+    "sector": "サイバーセキュリティ",
+    "weight": 7,
+    "memo": "プラットフォーム統合戦略を加速するゼロトラスト大手。"
+  },
+  {
+    "symbol": "MSFT",
+    "ticker": "MSFT",
+    "name": "Microsoft",
+    "market": "US",
+    "sector": "クラウド / 通信",
+    "weight": 9,
+    "memo": "AzureクラウドとCopilot展開で安定成長を継続。"
+  },
+  {
+    "symbol": "CRWD",
+    "ticker": "CRWD",
+    "name": "CrowdStrike",
+    "market": "US",
+    "sector": "サイバーセキュリティ",
+    "weight": 6,
+    "memo": "クラウドネイティブ型エンドポイント防御のリーディング企業。"
+  },
+  {
+    "symbol": "AAPL",
+    "ticker": "AAPL",
+    "name": "Apple",
+    "market": "US",
+    "sector": "テック / エンタメ",
+    "weight": 8,
+    "memo": "巨大エコシステムとサービス部門の収益力が強み。"
+  },
+  {
+    "symbol": "AMZN",
+    "ticker": "AMZN",
+    "name": "Amazon",
+    "market": "US",
+    "sector": "クラウド / 通信",
+    "weight": 8,
+    "memo": "AWSの利益率改善とAIインフラ投資の拡大が注目材料。"
+  },
+  {
+    "symbol": "6758.T",
+    "ticker": "6758",
+    "name": "ソニーグループ",
+    "market": "JP",
+    "sector": "テック / エンタメ",
+    "weight": 7,
+    "memo": "イメージセンサーとゲーム・音楽IPの両輪で成長。"
+  },
+  {
+    "symbol": "9432.T",
+    "ticker": "9432",
+    "name": "NTT",
+    "market": "JP",
+    "sector": "クラウド / 通信",
+    "weight": 5,
+    "memo": "次世代光電融合基盤IOWNと安定配当が魅力の通信大手。"
+  },
+  {
+    "symbol": "4704.T",
+    "ticker": "4704",
+    "name": "トレンドマイクロ",
+    "market": "JP",
+    "sector": "サイバーセキュリティ",
+    "weight": 4,
+    "memo": "法人向けXDRセキュリティで国内外に幅広い顧客基盤。"
+  },
+  {
+    "symbol": "8035.T",
+    "ticker": "8035",
+    "name": "東京エレクトロン",
+    "market": "JP",
+    "sector": "AI / 半導体",
+    "weight": 8,
+    "memo": "前工程半導体製造装置の世界大手。先端ノード投資が追い風。"
+  },
+  {
+    "symbol": "6857.T",
+    "ticker": "6857",
+    "name": "アドバンテスト",
+    "market": "JP",
+    "sector": "AI / 半導体",
+    "weight": 6,
+    "memo": "AI向けSoCテスタ需要が牽引する半導体検査装置大手。"
+  },
+  {
+    "symbol": "9984.T",
+    "ticker": "9984",
+    "name": "ソフトバンクグループ",
+    "market": "JP",
+    "sector": "テック / エンタメ",
+    "weight": 7,
+    "memo": "ArmをはじめAI・半導体領域への戦略投資を展開。"
+  }
+]
