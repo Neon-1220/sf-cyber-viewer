@@ -182,6 +182,53 @@ export const SCENE_TOOL_DECLARATIONS = [
       },
     },
   },
+  {
+    name: 'set_chart_view',
+    description:
+      '選択中銘柄の株価チャート表示モード（パネルサイズ・チャート種別・表示期間）を変更する。必要な項目のみ指定可能。',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        size: {
+          type: 'STRING',
+          enum: ['COMPACT', 'NORMAL', 'EXPANDED'],
+          description:
+            'パネルサイズ: COMPACT（省スペース）/ NORMAL（標準）/ EXPANDED（画面中央のワイドチャート拡大表示）',
+        },
+        chartType: {
+          type: 'STRING',
+          enum: ['CANDLE', 'LINE'],
+          description: 'チャート種別: CANDLE（ローソク足）/ LINE（終値ライン）',
+        },
+        range: {
+          type: 'STRING',
+          enum: ['1M', '3M'],
+          description: '表示期間: 1M（直近約22営業日）/ 3M（全取得期間）',
+        },
+      },
+    },
+  },
+  {
+    name: 'manage_watchlist',
+    description:
+      '3D株価ホログラム上の監視銘柄の表示/非表示を切り替え、または全非表示銘柄を再表示する。',
+    parameters: {
+      type: 'OBJECT',
+      properties: {
+        action: {
+          type: 'STRING',
+          enum: ['HIDE', 'SHOW', 'RESET_ALL'],
+          description: '操作種別: HIDE（非表示化）/ SHOW（再表示）/ RESET_ALL（全銘柄再表示）',
+        },
+        ticker: {
+          type: 'STRING',
+          description:
+            '対象銘柄のティッカーまたは銘柄名の一部（HIDE / SHOW 時に使用。例: 9984, ソフトバンク, NVDA）',
+        },
+      },
+      required: ['action'],
+    },
+  },
 ];
 
 /**
@@ -195,6 +242,7 @@ export function createSceneTools({
   cockpitHud,
   stockHologram,
   stockPanel,
+  watchlistController = null,
   controllers = {},
 }) {
   const extraState = {
@@ -206,6 +254,9 @@ export function createSceneTools({
 
   function getState() {
     const stockState = stockHologram?.getState?.();
+    const chartState = stockPanel?.getChartState?.() ?? null;
+    const allStocks = watchlistController?.getAllStocks?.() ?? stockState?.stocks ?? [];
+    const hiddenTickers = watchlistController?.getHiddenTickers?.() ?? [];
     return {
       neonColor: params.neonColor,
       bloomStrength: params.bloomStrength,
@@ -221,24 +272,56 @@ export function createSceneTools({
       stockLayout: stockState?.layout ?? 'ORBIT',
       stockFilter: stockState?.filter ?? { market: 'ALL', sector: '', trend: 'ALL' },
       selectedTicker: stockState?.selectedStock?.ticker ?? null,
+      chart: chartState,
+      watchlist: {
+        total: allStocks.length,
+        visible: Math.max(0, allStocks.length - hiddenTickers.length),
+        hiddenTickers,
+      },
     };
   }
 
   function getStockCatalogSummary() {
-    const list = stockHologram?.getStocks?.() || [];
+    const list = watchlistController?.getAllStocks?.() ?? stockHologram?.getStocks?.() ?? [];
     if (list.length === 0) {
       return '現在展開中の銘柄データはありません。';
     }
+    const hiddenSet = new Set(
+      (watchlistController?.getHiddenTickers?.() || []).map((t) => String(t).toUpperCase())
+    );
     return list
       .map((s) => {
         const sign = Number(s.changePct) >= 0 ? '+' : '';
-        return `- ${s.ticker} (${s.name}) | ${s.market} | ${s.sector} | ${sign}${Number(s.changePct).toFixed(1)}%`;
+        const status = hiddenSet.has(String(s.ticker).toUpperCase()) ? 'HIDDEN' : 'VISIBLE';
+        return `- ${s.ticker} (${s.name}) | ${s.market} | ${s.sector} | ${sign}${Number(s.changePct).toFixed(1)}% | [${status}]`;
       })
       .join('\n');
   }
 
   function getStocks() {
     return stockHologram?.getStocks?.() || [];
+  }
+
+  function getAllStocks() {
+    return watchlistController?.getAllStocks?.() ?? getStocks();
+  }
+
+  function resolveStock(query) {
+    if (watchlistController?.findStockInCatalog) {
+      return watchlistController.findStockInCatalog(query);
+    }
+    const lower = String(query ?? '').trim().toLowerCase();
+    if (!lower) return null;
+    const list = getAllStocks();
+    return (
+      list.find((s) => s.ticker.toLowerCase() === lower) ||
+      list.find((s) => s.ticker.toLowerCase().includes(lower)) ||
+      list.find((s) => (s.name || '').toLowerCase().includes(lower)) ||
+      list.find(
+        (s) => lower.includes(s.ticker.toLowerCase()) || ((s.name || '').length >= 2 && lower.includes(s.name.toLowerCase()))
+      ) ||
+      null
+    );
   }
 
   function applySceneVisuals(args = {}) {
@@ -425,7 +508,17 @@ export function createSceneTools({
       };
     }
 
-    const stock = stockHologram?.focusStock?.(query);
+    const resolved = resolveStock(query);
+    if (resolved && watchlistController?.isTickerHidden?.(resolved.ticker)) {
+      return {
+        ok: false,
+        name: 'focus_stock',
+        applied: { ticker: resolved.ticker },
+        error: `${resolved.ticker}（${resolved.name}）は現在非表示です。先に再表示してください。`,
+      };
+    }
+
+    const stock = stockHologram?.focusStock?.(resolved ? resolved.ticker : query);
     if (!stock) {
       return {
         ok: false,
@@ -475,6 +568,105 @@ export function createSceneTools({
     };
   }
 
+  function applyChartView(args = {}) {
+    if (!stockPanel?.setChartView) {
+      return {
+        ok: false,
+        name: 'set_chart_view',
+        applied: {},
+        error: 'チャートUIが初期化されていません',
+      };
+    }
+
+    const stockState = stockHologram?.getState?.();
+    if (!stockState?.selectedStock) {
+      const firstVisible = getStocks()[0];
+      if (firstVisible) {
+        stockHologram?.selectStockByTicker?.(firstVisible.ticker, false);
+      }
+    }
+
+    const payload = {};
+    if (args.size !== undefined) payload.size = args.size;
+    if (args.chartType !== undefined) payload.chartType = args.chartType;
+    if (args.range !== undefined) payload.range = args.range;
+
+    const applied = stockPanel.setChartView(payload);
+    stockPanel?.sync?.();
+
+    return {
+      ok: Object.keys(applied).length > 0,
+      name: 'set_chart_view',
+      applied,
+      summary: `チャート表示を更新 (${Object.keys(applied).join(', ') || '変更なし'})`,
+    };
+  }
+
+  function applyManageWatchlist(args = {}) {
+    if (!watchlistController) {
+      return {
+        ok: false,
+        name: 'manage_watchlist',
+        applied: {},
+        error: 'ウォッチリスト管理機能が利用できません',
+      };
+    }
+
+    const action = String(args.action ?? '').trim().toUpperCase();
+    const tickerQuery = typeof args.ticker === 'string' ? args.ticker.trim() : '';
+
+    if (action === 'RESET_ALL') {
+      const restored = watchlistController.resetAllHidden();
+      stockPanel?.sync?.();
+      return {
+        ok: true,
+        name: 'manage_watchlist',
+        applied: { action: 'RESET_ALL', restored },
+        summary: `非表示銘柄をすべて再表示しました（復元 ${restored} 件）`,
+      };
+    }
+
+    if (action === 'HIDE' || action === 'SHOW') {
+      if (!tickerQuery) {
+        return {
+          ok: false,
+          name: 'manage_watchlist',
+          applied: { action },
+          error: '対象銘柄のティッカーまたは銘柄名を指定してください',
+        };
+      }
+      const res =
+        action === 'HIDE'
+          ? watchlistController.hideByQuery(tickerQuery)
+          : watchlistController.showByQuery(tickerQuery);
+      if (!res?.ok) {
+        return {
+          ok: false,
+          name: 'manage_watchlist',
+          applied: { action },
+          error: res?.error || `対象銘柄が見つかりませんでした: ${tickerQuery}`,
+        };
+      }
+      stockPanel?.sync?.();
+      return {
+        ok: true,
+        name: 'manage_watchlist',
+        applied: { action, ticker: res.stock.ticker, name: res.stock.name },
+        summary:
+          action === 'HIDE'
+            ? `${res.stock.ticker}（${res.stock.name}）を非表示にしました`
+            : `${res.stock.ticker}（${res.stock.name}）を再表示しました`,
+      };
+    }
+
+    return {
+      ok: false,
+      name: 'manage_watchlist',
+      applied: {},
+      error: `未対応のアクションです: ${action}`,
+    };
+  }
+
   function executeToolCall(name, args = {}) {
     const safeArgs = args && typeof args === 'object' ? args : {};
     switch (name) {
@@ -492,6 +684,10 @@ export function createSceneTools({
         return applyFocusStock(safeArgs);
       case 'filter_stocks':
         return applyFilterStocks(safeArgs);
+      case 'set_chart_view':
+        return applyChartView(safeArgs);
+      case 'manage_watchlist':
+        return applyManageWatchlist(safeArgs);
       default:
         return {
           ok: false,
@@ -507,6 +703,8 @@ export function createSceneTools({
     executeToolCall,
     getState,
     getStocks,
+    getAllStocks,
+    resolveStock,
     getStockCatalogSummary,
   };
 }

@@ -145,6 +145,7 @@ function normalizeStockItem(raw, index = 0) {
     dividendYield: parseOptionalNumber(raw?.dividendYield),
     memo: String(raw?.memo ?? '').trim(),
     history: Array.isArray(raw?.history) ? raw.history : [],
+    isCustom: Boolean(raw?.isCustom),
   };
 }
 
@@ -764,10 +765,27 @@ export function createStockHologram(scene, options = {}) {
   }
 
   function setStocks(stockList, opts = {}) {
-    if (!Array.isArray(stockList) || stockList.length === 0) return false;
-    selectedTicker = null;
+    if (!Array.isArray(stockList)) return false;
+    const prevSelectedTicker = opts?.preserveSelection ? selectedTicker : null;
+
+    if (stockList.length === 0) {
+      stocks = [];
+      selectedTicker = null;
+      hoveredTicker = null;
+      disposeNodes();
+      onSelectStock?.(null);
+      emitStateChange();
+      return true;
+    }
+
+    selectedTicker = prevSelectedTicker;
     hoveredTicker = null;
     buildNodes(stockList, Boolean(opts?.snap));
+
+    if (opts?.preserveSelection) {
+      const preserved = getSelectedStock();
+      onSelectStock?.(preserved);
+    }
     return true;
   }
 

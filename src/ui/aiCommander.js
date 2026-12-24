@@ -2,7 +2,9 @@ const QUICK_PRESETS = [
   { label: '緊急警戒モード', prompt: '緊急警戒モードにして' },
   { label: '静かな雨の夜', prompt: '静かな雨の夜にして' },
   { label: '米国株ランキング', prompt: '米国株をランキング表示にして' },
-  { label: 'サイバー関連抽出', prompt: 'サイバーセキュリティ関連だけ光らせて' },
+  { label: 'チャート拡大', prompt: 'チャートを拡大表示してローソク足にして' },
+  { label: 'ラインチャート', prompt: 'ラインチャートに切り替えて' },
+  { label: 'チャート戻す', prompt: 'チャートを通常サイズに戻して' },
 ];
 
 const MODEL_SUGGESTIONS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
