@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T11:40:24+09:00",
+  "updatedAt": "2026-12-25T23:25:52+09:00",
   "stocks": [
     {
       "ticker": "NVDA",
@@ -3175,11 +3175,11 @@
       "name": "ソニーグループ",
       "market": "JP",
       "sector": "テック / エンタメ",
-      "price": 4282.0,
+      "price": 4261.0,
       "currency": "JPY",
-      "changePct": 0.47,
+      "changePct": -0.02,
       "weight": 7,
-      "per": 23.37,
+      "per": 23.26,
       "dividendYield": 0.7,
       "memo": "イメージセンサーとゲーム・音楽IPの両輪で成長。",
       "history": [
@@ -3683,9 +3683,9 @@
           "time": "2026-12-25",
           "open": 4277.0,
           "high": 4316.0,
-          "low": 4264.0,
-          "close": 4282.0,
-          "volume": 2307600
+          "low": 4246.0,
+          "close": 4261.0,
+          "volume": 4190500
         }
       ]
     },
@@ -3695,11 +3695,11 @@
       "name": "NTT",
       "market": "JP",
       "sector": "クラウド / 通信",
-      "price": 182.2,
+      "price": 182.5,
       "currency": "JPY",
-      "changePct": 0.89,
+      "changePct": 1.05,
       "weight": 5,
-      "per": 12.52,
+      "per": 12.54,
       "dividendYield": 2.96,
       "memo": "次世代光電融合基盤IOWNと安定配当が魅力の通信大手。",
       "history": [
@@ -4204,8 +4204,8 @@
           "open": 182.0,
           "high": 183.4,
           "low": 181.8,
-          "close": 182.2,
-          "volume": 60797800
+          "close": 182.5,
+          "volume": 104938900
         }
       ]
     },
@@ -4215,11 +4215,11 @@
       "name": "トレンドマイクロ",
       "market": "JP",
       "sector": "サイバーセキュリティ",
-      "price": 8292.0,
+      "price": 8309.0,
       "currency": "JPY",
-      "changePct": 1.27,
+      "changePct": 1.48,
       "weight": 4,
-      "per": 27.79,
+      "per": 27.85,
       "dividendYield": 0.0,
       "memo": "法人向けXDRセキュリティで国内外に幅広い顧客基盤。",
       "history": [
@@ -4724,8 +4724,8 @@
           "open": 8212.0,
           "high": 8320.0,
           "low": 8201.0,
-          "close": 8292.0,
-          "volume": 250800
+          "close": 8309.0,
+          "volume": 518200
         }
       ]
     },
@@ -4735,9 +4735,9 @@
       "name": "東京エレクトロン",
       "market": "JP",
       "sector": "AI / 半導体",
-      "price": 8023.0,
+      "price": 8022.0,
       "currency": "JPY",
-      "changePct": -1.74,
+      "changePct": -1.75,
       "weight": 8,
       "per": 6.27,
       "dividendYield": 1.91,
@@ -5244,8 +5244,8 @@
           "open": 8015.0,
           "high": 8093.0,
           "low": 7945.0,
-          "close": 8023.0,
-          "volume": 5618900
+          "close": 8022.0,
+          "volume": 8782300
         }
       ]
     },
@@ -5255,11 +5255,11 @@
       "name": "アドバンテスト",
       "market": "JP",
       "sector": "AI / 半導体",
-      "price": 26715.0,
+      "price": 26625.0,
       "currency": "JPY",
-      "changePct": -1.87,
+      "changePct": -2.2,
       "weight": 6,
-      "per": 112.38,
+      "per": 112.0,
       "dividendYield": 0.29,
       "memo": "AI向けSoCテスタ需要が牽引する半導体検査装置大手。",
       "history": [
@@ -5763,9 +5763,9 @@
           "time": "2026-12-25",
           "open": 26725.0,
           "high": 27085.0,
-          "low": 26650.0,
-          "close": 26715.0,
-          "volume": 5927800
+          "low": 26560.0,
+          "close": 26625.0,
+          "volume": 9284800
         }
       ]
     },
@@ -5775,11 +5775,11 @@
       "name": "ソフトバンクグループ",
       "market": "JP",
       "sector": "テック / エンタメ",
-      "price": 4390.0,
+      "price": 4439.0,
       "currency": "JPY",
-      "changePct": -2.81,
+      "changePct": -1.73,
       "weight": 7,
-      "per": 14.87,
+      "per": 15.03,
       "dividendYield": 0.24,
       "memo": "ArmをはじめAI・半導体領域への戦略投資を展開。",
       "history": [
@@ -6284,8 +6284,8 @@
           "open": 4469.0,
           "high": 4565.0,
           "low": 4348.0,
-          "close": 4390.0,
-          "volume": 44759600
+          "close": 4439.0,
+          "volume": 73494900
         }
       ]
     }
