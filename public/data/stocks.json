@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T23:32:08+09:00",
+  "updatedAt": "2026-12-25T11:40:24+09:00",
   "stocks": [
     {
       "ticker": "NVDA",
@@ -7,22 +7,14 @@
       "name": "NVIDIA",
       "market": "US",
       "sector": "AI / 半導体",
-      "price": 141.4,
+      "price": 141.83,
       "currency": "USD",
-      "changePct": 0.42,
+      "changePct": 0.72,
       "weight": 10,
-      "per": 8.51,
+      "per": 8.52,
       "dividendYield": 0.37,
       "memo": "生成AI・データセンター向けGPUで圧倒的シェアを握る中核銘柄。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 222.08,
-          "high": 224.94,
-          "low": 221.09,
-          "close": 224.58,
-          "volume": 77469900
-        },
         {
           "time": "2026-09-25",
           "open": 225.13,
@@ -525,15 +517,15 @@
           "high": 141.33,
           "low": 133.61,
           "close": 140.81,
-          "volume": 198289500
+          "volume": 200314100
         },
         {
           "time": "2026-12-24",
-          "open": 140.03,
-          "high": 141.6,
+          "open": 140.02,
+          "high": 143.57,
           "low": 139.88,
-          "close": 141.4,
-          "volume": 11485512
+          "close": 141.83,
+          "volume": 116821500
         }
       ]
     },
@@ -543,22 +535,14 @@
       "name": "Palo Alto Networks",
       "market": "US",
       "sector": "サイバーセキュリティ",
-      "price": 501.82,
+      "price": 500.95,
       "currency": "USD",
-      "changePct": 1.05,
+      "changePct": 0.88,
       "weight": 7,
-      "per": 101.83,
+      "per": 101.65,
       "dividendYield": 0.0,
       "memo": "プラットフォーム統合戦略を加速するゼロトラスト大手。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 392.44,
-          "high": 396.3,
-          "low": 387.79,
-          "close": 389.92,
-          "volume": 3967700
-        },
         {
           "time": "2026-09-25",
           "open": 387.94,
@@ -1061,15 +1045,15 @@
           "high": 501.0,
           "low": 490.01,
           "close": 496.6,
-          "volume": 4206400
+          "volume": 4219300
         },
         {
           "time": "2026-12-24",
-          "open": 498.16,
-          "high": 501.85,
+          "open": 497.9,
+          "high": 506.91,
           "low": 496.8,
-          "close": 501.82,
-          "volume": 210626
+          "close": 500.95,
+          "volume": 2876200
         }
       ]
     },
@@ -1079,22 +1063,14 @@
       "name": "Microsoft",
       "market": "US",
       "sector": "クラウド / 通信",
-      "price": 464.97,
+      "price": 466.63,
       "currency": "USD",
-      "changePct": 1.03,
+      "changePct": 1.4,
       "weight": 9,
-      "per": 19.19,
+      "per": 19.26,
       "dividendYield": 0.81,
       "memo": "AzureクラウドとCopilot展開で安定成長を継続。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 495.07,
-          "high": 498.9,
-          "low": 491.22,
-          "close": 497.93,
-          "volume": 16657600
-        },
         {
           "time": "2026-09-25",
           "open": 499.04,
@@ -1597,15 +1573,15 @@
           "high": 460.32,
           "low": 454.6,
           "close": 460.21,
-          "volume": 12445700
+          "volume": 12493000
         },
         {
           "time": "2026-12-24",
-          "open": 464.74,
-          "high": 465.98,
-          "low": 464.4,
-          "close": 464.97,
-          "volume": 450174
+          "open": 465.28,
+          "high": 466.88,
+          "low": 462.58,
+          "close": 466.63,
+          "volume": 7264200
         }
       ]
     },
@@ -1615,22 +1591,14 @@
       "name": "CrowdStrike",
       "market": "US",
       "sector": "サイバーセキュリティ",
-      "price": 260.3,
+      "price": 259.64,
       "currency": "USD",
-      "changePct": 1.26,
+      "changePct": 1.0,
       "weight": 6,
-      "per": 156.84,
+      "per": 156.44,
       "dividendYield": 0.0,
       "memo": "クラウドネイティブ型エンドポイント防御のリーディング企業。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 261.77,
-          "high": 263.87,
-          "low": 258.53,
-          "close": 259.67,
-          "volume": 8399300
-        },
         {
           "time": "2026-09-25",
           "open": 259.53,
@@ -2133,15 +2101,15 @@
           "high": 258.2,
           "low": 250.72,
           "close": 257.07,
-          "volume": 5526700
+          "volume": 5540400
         },
         {
           "time": "2026-12-24",
-          "open": 258.99,
-          "high": 260.6,
-          "low": 258.58,
-          "close": 260.3,
-          "volume": 256603
+          "open": 259.0,
+          "high": 262.8,
+          "low": 258.02,
+          "close": 259.64,
+          "volume": 3407400
         }
       ]
     },
@@ -2151,22 +2119,14 @@
       "name": "Apple",
       "market": "US",
       "sector": "テック / エンタメ",
-      "price": 343.26,
+      "price": 345.67,
       "currency": "USD",
-      "changePct": 0.24,
+      "changePct": 0.95,
       "weight": 8,
-      "per": 32.47,
+      "per": 32.69,
       "dividendYield": 0.31,
       "memo": "巨大エコシステムとサービス部門の収益力が強み。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 336.72,
-          "high": 338.91,
-          "low": 334.3,
-          "close": 335.92,
-          "volume": 24733100
-        },
         {
           "time": "2026-09-25",
           "open": 336.04,
@@ -2669,15 +2629,15 @@
           "high": 343.11,
           "low": 340.38,
           "close": 342.43,
-          "volume": 24380300
+          "volume": 24436300
         },
         {
           "time": "2026-12-24",
-          "open": 343.62,
-          "high": 343.83,
-          "low": 342.7,
-          "close": 343.26,
-          "volume": 661165
+          "open": 343.58,
+          "high": 345.83,
+          "low": 342.6,
+          "close": 345.67,
+          "volume": 12929900
         }
       ]
     },
@@ -2687,22 +2647,14 @@
       "name": "Amazon",
       "market": "US",
       "sector": "クラウド / 通信",
-      "price": 275.23,
+      "price": 274.21,
       "currency": "USD",
-      "changePct": 0.73,
+      "changePct": 0.35,
       "weight": 8,
-      "per": 25.18,
+      "per": 25.08,
       "dividendYield": 0.0,
       "memo": "AWSの利益率改善とAIインフラ投資の拡大が注目材料。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 246.02,
-          "high": 250.43,
-          "low": 245.6,
-          "close": 249.38,
-          "volume": 33040100
-        },
         {
           "time": "2026-09-25",
           "open": 248.56,
@@ -3205,15 +3157,15 @@
           "high": 273.5,
           "low": 270.01,
           "close": 273.24,
-          "volume": 22809800
+          "volume": 22886800
         },
         {
           "time": "2026-12-24",
-          "open": 274.83,
-          "high": 275.58,
-          "low": 274.45,
-          "close": 275.23,
-          "volume": 1342191
+          "open": 274.66,
+          "high": 275.6,
+          "low": 273.15,
+          "close": 274.21,
+          "volume": 13949800
         }
       ]
     },
@@ -3223,22 +3175,14 @@
       "name": "ソニーグループ",
       "market": "JP",
       "sector": "テック / エンタメ",
-      "price": 4262.0,
+      "price": 4282.0,
       "currency": "JPY",
-      "changePct": 0.0,
+      "changePct": 0.47,
       "weight": 7,
-      "per": 23.26,
+      "per": 23.37,
       "dividendYield": 0.7,
       "memo": "イメージセンサーとゲーム・音楽IPの両輪で成長。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 3657.0,
-          "high": 3714.0,
-          "low": 3643.0,
-          "close": 3663.0,
-          "volume": 16510600
-        },
         {
           "time": "2026-09-25",
           "open": 3697.0,
@@ -3734,6 +3678,14 @@
           "low": 4256.0,
           "close": 4262.0,
           "volume": 6769900
+        },
+        {
+          "time": "2026-12-25",
+          "open": 4277.0,
+          "high": 4316.0,
+          "low": 4264.0,
+          "close": 4282.0,
+          "volume": 2307600
         }
       ]
     },
@@ -3743,22 +3695,14 @@
       "name": "NTT",
       "market": "JP",
       "sector": "クラウド / 通信",
-      "price": 180.6,
+      "price": 182.2,
       "currency": "JPY",
-      "changePct": 0.84,
+      "changePct": 0.89,
       "weight": 5,
-      "per": 12.41,
-      "dividendYield": 2.99,
+      "per": 12.52,
+      "dividendYield": 2.96,
       "memo": "次世代光電融合基盤IOWNと安定配当が魅力の通信大手。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 177.0,
-          "high": 177.2,
-          "low": 174.7,
-          "close": 174.9,
-          "volume": 210983400
-        },
         {
           "time": "2026-09-25",
           "open": 175.0,
@@ -4254,6 +4198,14 @@
           "low": 179.1,
           "close": 180.6,
           "volume": 113869600
+        },
+        {
+          "time": "2026-12-25",
+          "open": 182.0,
+          "high": 183.4,
+          "low": 181.8,
+          "close": 182.2,
+          "volume": 60797800
         }
       ]
     },
@@ -4263,22 +4215,14 @@
       "name": "トレンドマイクロ",
       "market": "JP",
       "sector": "サイバーセキュリティ",
-      "price": 8188.0,
+      "price": 8292.0,
       "currency": "JPY",
-      "changePct": 2.12,
+      "changePct": 1.27,
       "weight": 4,
-      "per": 27.45,
+      "per": 27.79,
       "dividendYield": 0.0,
       "memo": "法人向けXDRセキュリティで国内外に幅広い顧客基盤。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 6690.0,
-          "high": 6696.0,
-          "low": 6530.0,
-          "close": 6588.0,
-          "volume": 1298200
-        },
         {
           "time": "2026-09-25",
           "open": 6644.0,
@@ -4774,6 +4718,14 @@
           "low": 8004.0,
           "close": 8188.0,
           "volume": 748400
+        },
+        {
+          "time": "2026-12-25",
+          "open": 8212.0,
+          "high": 8320.0,
+          "low": 8201.0,
+          "close": 8292.0,
+          "volume": 250800
         }
       ]
     },
@@ -4783,22 +4735,14 @@
       "name": "東京エレクトロン",
       "market": "JP",
       "sector": "AI / 半導体",
-      "price": 8165.0,
+      "price": 8023.0,
       "currency": "JPY",
-      "changePct": 1.29,
+      "changePct": -1.74,
       "weight": 8,
-      "per": 6.38,
-      "dividendYield": 1.93,
+      "per": 6.27,
+      "dividendYield": 1.91,
       "memo": "前工程半導体製造装置の世界大手。先端ノード投資が追い風。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 10822.0,
-          "high": 10914.0,
-          "low": 10582.0,
-          "close": 10784.0,
-          "volume": 18652000
-        },
         {
           "time": "2026-09-25",
           "open": 10866.0,
@@ -5294,6 +5238,14 @@
           "low": 8135.0,
           "close": 8165.0,
           "volume": 12492300
+        },
+        {
+          "time": "2026-12-25",
+          "open": 8015.0,
+          "high": 8093.0,
+          "low": 7945.0,
+          "close": 8023.0,
+          "volume": 5618900
         }
       ]
     },
@@ -5303,22 +5255,14 @@
       "name": "アドバンテスト",
       "market": "JP",
       "sector": "AI / 半導体",
-      "price": 27225.0,
+      "price": 26715.0,
       "currency": "JPY",
-      "changePct": 0.26,
+      "changePct": -1.87,
       "weight": 6,
-      "per": 114.52,
+      "per": 112.38,
       "dividendYield": 0.29,
       "memo": "AI向けSoCテスタ需要が牽引する半導体検査装置大手。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 32750.0,
-          "high": 33550.0,
-          "low": 31890.0,
-          "close": 33060.0,
-          "volume": 8789600
-        },
         {
           "time": "2026-09-25",
           "open": 33130.0,
@@ -5814,6 +5758,14 @@
           "low": 27130.0,
           "close": 27225.0,
           "volume": 14626300
+        },
+        {
+          "time": "2026-12-25",
+          "open": 26725.0,
+          "high": 27085.0,
+          "low": 26650.0,
+          "close": 26715.0,
+          "volume": 5927800
         }
       ]
     },
@@ -5823,22 +5775,14 @@
       "name": "ソフトバンクグループ",
       "market": "JP",
       "sector": "テック / エンタメ",
-      "price": 4517.0,
+      "price": 4390.0,
       "currency": "JPY",
-      "changePct": 1.99,
+      "changePct": -2.81,
       "weight": 7,
-      "per": 15.3,
-      "dividendYield": 0.25,
+      "per": 14.87,
+      "dividendYield": 0.24,
       "memo": "ArmをはじめAI・半導体領域への戦略投資を展開。",
       "history": [
-        {
-          "time": "2026-09-24",
-          "open": 6588.0,
-          "high": 6793.0,
-          "low": 6300.0,
-          "close": 6352.0,
-          "volume": 85807300
-        },
         {
           "time": "2026-09-25",
           "open": 6180.0,
@@ -6334,6 +6278,14 @@
           "low": 4409.0,
           "close": 4517.0,
           "volume": 84538800
+        },
+        {
+          "time": "2026-12-25",
+          "open": 4469.0,
+          "high": 4565.0,
+          "low": 4348.0,
+          "close": 4390.0,
+          "volume": 44759600
         }
       ]
     }
