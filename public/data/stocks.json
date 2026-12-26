@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T23:25:52+09:00",
+  "updatedAt": "2026-12-26T11:28:12+09:00",
   "stocks": [
     {
       "ticker": "NVDA",
@@ -1067,7 +1067,7 @@
       "currency": "USD",
       "changePct": 1.4,
       "weight": 9,
-      "per": 19.26,
+      "per": 19.28,
       "dividendYield": 0.81,
       "memo": "AzureクラウドとCopilot展開で安定成長を継続。",
       "history": [
